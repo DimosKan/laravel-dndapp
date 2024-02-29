@@ -1,5 +1,5 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<form method="post" action="/roll">
+<form method="post" action="{{ route('rollDice') }}">
     @csrf
     <div id="dice-fields">
         <div class="dice-field">
@@ -36,17 +36,18 @@
         </tr>
     </thead>
     <tbody>
-        @foreach($characters as $character)
-        <tr>
-            <td>{{ $character['name'] }}</td>
-            <td><input type="number" class="editable-hp" value="{{ $character['hp'] }}"></td>
-            <td>{{ $character['init'] }}</td>
-            <td><button class="remove-character" data-id="{{ $character['id'] }}">-</button></td>
-        </tr>
-        @endforeach
+        @if (!empty($characters))
+            @foreach($characters as $character)
+                <tr>
+                    <td>{{ $character['name'] }}</td>
+                    <td><input type="number" class="editable-hp" value="{{ $character['hp'] }}"></td>
+                    <td>{{ $character['init'] }}</td>
+                    <td><button class="remove-character" data-id="{{ $character['id'] }}">-</button></td>
+                </tr>
+            @endforeach
+        @endif
     </tbody>
 </table>
-
 <button id="reset-table">Reset Table</button>
 <form method="post" action="{{ route('addCharacter') }}">
     @csrf

@@ -15,7 +15,7 @@ use App\Http\Controllers\CharacterController;
 */
 
 //Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
-Route::post('/roll', [DiceRollerController::class, 'roll']);
+Route::post('/roll', [DiceRollerController::class, 'roll'])->name("rollDice");
 Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
 Route::post('/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
 Route::post('/remove-character/{id}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
