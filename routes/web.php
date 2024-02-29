@@ -1,7 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\DiceRollerController;
+use App\Http\Controllers\CharacterController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -13,11 +14,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-use App\Http\Controllers\FileUploadController;
-
-Route::get('/upload', [FileUploadController::class, 'showUploadForm']);
-Route::post('/upload', [FileUploadController::class, 'upload'])->name('upload.file');
+//Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
+Route::post('/roll', [DiceRollerController::class, 'roll']);
+Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
+Route::post('/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
+Route::post('/remove-character/{id}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
+Route::post('/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
+Route::post('/update-hp/{id}', [CharacterController::class, 'updateHP'])->name('updateHP');
