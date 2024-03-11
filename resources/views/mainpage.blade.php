@@ -1,3 +1,28 @@
+
+<h1>Time Management</h1>
+    
+    <h2>Current Time</h2>
+    <form id="time-form" method="post" action="{{ route('updateTime') }}">
+        @csrf
+        <div>
+            <label for="year">Year:</label>
+            <input type="number" name="year" id="year" value="{{ $time->year }}" required>
+            <!-- Plus and minus buttons for year -->
+            <button type="button" class="adjust-time" data-field="year" data-action="increment">+</button>
+            <button type="button" class="adjust-time" data-field="year" data-action="decrement">-</button>
+        </div>
+        <!-- Add input fields for month, day, hour, minute, and second similarly -->
+        <!-- Example for month -->
+        <div>
+            <label for="month">Month:</label>
+            <input type="number" name="month" id="month" value="{{ $time->month }}" required>
+            <!-- Plus and minus buttons for month -->
+            <button type="button" class="adjust-time" data-field="month" data-action="increment">+</button>
+            <button type="button" class="adjust-time" data-field="month" data-action="decrement">-</button>
+        </div>
+        
+        <button type="submit">Update Time</button>
+    </form>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <form method="post" action="{{ route('rollDice') }}">
     @csrf
@@ -25,7 +50,7 @@
     <p>Result: {{ $result }}</p>
 @endisset
 
-<!-- resources/views/characters.blade.php -->
+@if ($characters)
 <table>
     <thead>
         <tr>
@@ -36,7 +61,6 @@
         </tr>
     </thead>
     <tbody>
-        @if (!empty($characters))
             @foreach($characters as $character)
                 <tr>
                     <td>{{ $character['name'] }}</td>
@@ -45,9 +69,9 @@
                     <td><button class="remove-character" data-id="{{ $character['id'] }}">-</button></td>
                 </tr>
             @endforeach
-        @endif
     </tbody>
 </table>
+@endif
 <button id="reset-table">Reset Table</button>
 <form method="post" action="{{ route('addCharacter') }}">
     @csrf
@@ -59,7 +83,31 @@
     <input type="number" name="init" id="init" required>
     <button type="submit">Add Character</button>
 </form>
+
+
 <script>
+
+document.addEventListener('DOMContentLoaded', function () {
+            const adjustButtons = document.querySelectorAll('.adjust-time');
+
+            adjustButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const field = button.getAttribute('data-field');
+                    const action = button.getAttribute('data-action');
+                    const inputField = document.getElementById(field);
+                    let value = parseInt(inputField.value);
+
+                    if (action === 'increment') {
+                        value++;
+                    } else if (action === 'decrement') {
+                        value--;
+                    }
+
+                    inputField.value = value;
+                });
+            });
+        });
+        
     document.addEventListener('DOMContentLoaded', function () {
         const removeButtons = document.querySelectorAll('.remove-character');
         removeButtons.forEach(button => {
@@ -104,9 +152,6 @@
         }
     });
 </script>
-
-
-
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

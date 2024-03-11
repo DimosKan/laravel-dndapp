@@ -21,3 +21,4 @@ Route::post('/add-character', [CharacterController::class, 'addCharacter'])->nam
 Route::post('/remove-character/{id}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
 Route::post('/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
 Route::post('/update-hp/{id}', [CharacterController::class, 'updateHP'])->name('updateHP');
+Route::post('/update-time', 'TimeController@update')->name('updateTime');
