@@ -1,35 +1,39 @@
 <?php
 
-
-// app/Http/Controllers/TimeController.php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Time;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Log;
+use App\Models\Time;
 
 class TimeController extends Controller
 {
-    public function index()
-    {
-        $time = Time::firstOrCreate([
-            'id' => 1,
-            'year' => 2024,
-            'month' => 2,
-            'day' => 28,
-            'hour' => 12,
-            'minute' => 0,
-            'second' => 0
-        ]);
-
-        return view('time', compact('time'));
-    }
-
     public function update(Request $request)
-    {
-        $time = Time::findOrFail(1);
-        $time->update($request->all());
-        //return view('your.blade.view', compact('time'));
-        return back()->with('success', 'Time updated successfully.');
+{
+    $validatedData = $request->validate([
+        'year' => 'required|integer',
+        'month' => 'required|integer',
+        'day' => 'required|integer',
+        'hour' => 'required|integer',
+        'minute' => 'required|integer',
+        'second' => 'required|integer',
+    ]);
+
+    // Fetch the existing time record by its ID
+    $time = Time::find(2); // Assuming the ID is 2, change it according to your database structure
+
+    if (!$time) {
+        return response()->json(['error' => 'Time record not found'], 404);
     }
+
+    // Update the time record with the validated data
+    $time->fill($validatedData);
+    $time->save();
+
+    return response()->json(['message' => 'Time updated successfully'], 200);
 }
+
+}
+
+

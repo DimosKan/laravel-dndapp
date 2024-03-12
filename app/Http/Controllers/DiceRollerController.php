@@ -32,9 +32,9 @@ class DiceRollerController extends Controller
             $totalResult += $result;
         }
         Session::put('result', $totalResult);
-
         return view('mainpage', compact('characters', 'result'));
     }
     
     
 }
+
