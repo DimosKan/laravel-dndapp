@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+
+class RandomNamesController extends Controller
+{
+    public function generate(Request $request)
+    {
+        $race = $request->input('race');
+        $gender = $request->input('gender');
+        $apiKey = env('OPENAI_API_KEY');
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $apiKey,
+        ])->post('https://api.openai.com/v1/chat/completions', [
+            'model' => "gpt-3.5-turbo",
+            'messages' => [
+                ["role" => "system", "content" => "You are a dnd helper, a trusty dm guide"],
+                ["role" => "user", "content" => "Give me a random $race name which is $gender on DND. Do not answer anything else but first and last name in that form: [firstname][lastname]. Try not to make them so common, make them complex"]
+            ],
+            'max_tokens' => 50,
+            'temperature' => 0.5,
+            'top_p' => 1,
+            'n' => 1,
+        ]);        
+        if ($response->successful()) {
+            $responseData = $response->json();
+            $name = $responseData['choices'][0]['message']['content'];
+        
+            return response()->json(['name' => $name]);
+        } else {
+            return response()->json(['error' => 'Failed to generate name'], 500);
+        }
+    }
+}

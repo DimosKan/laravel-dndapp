@@ -1,4 +1,6 @@
 @include('menu')
-<div>
-    <h1>Hello World</h1>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<html>
+    <p>Hello World</p>
+</html>

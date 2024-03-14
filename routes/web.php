@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DiceRollerController;
 use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\TimeController;
-use App\Http\Controllers\NameGeneratorController;
+use App\Http\Controllers\RandomNamesController;
 
 Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
 Route::get('/worldbuilder', function () {
@@ -17,7 +17,6 @@ Route::post('/update-hp/{id}', [CharacterController::class, 'updateHP'])->name('
 Route::get('/time', [TimeController::class, 'get'])->name('time.get');
 Route::post('/time', [TimeController::class, 'update'])->name('time.update');
 Route::post('/roll', [DiceRollerController::class, 'roll'])->name("rollDice");
-//Route::get('/generate-name', [NameGeneratorController::class, 'generate']);
-Route::post('/generate-name', [NameGeneratorController::class, 'generate'])->name('generate-name');
+Route::post('/generate-name', [RandomNamesController::class, 'generate'])->name('generate-name');
 
 
