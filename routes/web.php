@@ -4,16 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DiceRollerController;
 use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\TimeController;
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
+use App\Http\Controllers\NameGeneratorController;
 
 Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
 Route::get('/worldbuilder', function () {
@@ -26,3 +17,7 @@ Route::post('/update-hp/{id}', [CharacterController::class, 'updateHP'])->name('
 Route::get('/time', [TimeController::class, 'get'])->name('time.get');
 Route::post('/time', [TimeController::class, 'update'])->name('time.update');
 Route::post('/roll', [DiceRollerController::class, 'roll'])->name("rollDice");
+//Route::get('/generate-name', [NameGeneratorController::class, 'generate']);
+Route::post('/generate-name', [NameGeneratorController::class, 'generate'])->name('generate-name');
+
+

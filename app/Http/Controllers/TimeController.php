@@ -20,14 +20,12 @@ class TimeController extends Controller
         'second' => 'required|integer',
     ]);
 
-    // Fetch the existing time record by its ID
-    $time = Time::find(2); // Assuming the ID is 2, change it according to your database structure
+    $time = Time::first(); 
 
     if (!$time) {
         return response()->json(['error' => 'Time record not found'], 404);
     }
 
-    // Update the time record with the validated data
     $time->fill($validatedData);
     $time->save();
 
