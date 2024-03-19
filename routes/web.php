@@ -5,6 +5,8 @@ use App\Http\Controllers\DiceRollerController;
 use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\TimeController;
 use App\Http\Controllers\RandomNamesController;
+use App\Http\Controllers\RandomCityController;
+
 
 Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
 Route::get('/worldbuilder', function () {
@@ -18,5 +20,6 @@ Route::get('/time', [TimeController::class, 'get'])->name('time.get');
 Route::post('/time', [TimeController::class, 'update'])->name('time.update');
 Route::post('/roll', [DiceRollerController::class, 'roll'])->name("rollDice");
 Route::post('/generate-name', [RandomNamesController::class, 'generate'])->name('generate-name');
+Route::post('/generate-city', [RandomCityController::class, 'generate'])->name('generate-city');
 
 

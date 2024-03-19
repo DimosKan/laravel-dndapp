@@ -18,11 +18,11 @@ class RandomNamesController extends Controller
         ])->post('https://api.openai.com/v1/chat/completions', [
             'model' => "gpt-3.5-turbo",
             'messages' => [
-                ["role" => "system", "content" => "You are a dnd helper, a trusty dm guide"],
-                ["role" => "user", "content" => "Give me a random $race name which is $gender on DND. Do not answer anything else but first and last name in that form: [firstname][lastname]. Try not to make them so common, make them complex"]
+                ["role" => "system", "content" => "You are a Dungeons and Dragons helper, a trusty dm guide"],
+                ["role" => "user", "content" => "Give me a random $gender $race name which is on dungeons & dragons I also want you to make a small background story. Do not answer anything else but first , last name and backstory in that form: [firstname][lastname], [backstory]. Try not to make the names so common, make them complex"]
             ],
-            'max_tokens' => 50,
-            'temperature' => 0.5,
+            'max_tokens' => 200,
+            'temperature' => 0.8,
             'top_p' => 1,
             'n' => 1,
         ]);        

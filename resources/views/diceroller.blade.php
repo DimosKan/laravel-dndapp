@@ -26,7 +26,7 @@
 <body>
     <div class="container mt-5">
         <h1>Roll Dice</h1>
-        <form method="post" action="{{ route('rollDice') }}">
+        <form id="roll-form">
             @csrf
             <div id="dice-fields">
                 <div class="form-group dice-field">
@@ -46,37 +46,45 @@
             <button type="submit" class="btn btn-success btn-sm">Roll</button>
         </form>
 
-        @isset($result)
-            <div class="alert alert-info mt-3" role="alert">
-                Result: {{ $result }}
-            </div>
-        @endisset
+        <div id="resultroll" class="alert alert-info mt-3" role="alert"></div>
     </div>
 
     <!-- Bootstrap JS -->
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-<script>
-        document.addEventListener('DOMContentLoaded', function () {
-        const addButton = document.getElementById('add-field');
-        const diceFields = document.getElementById('dice-fields');
+    <script>
+        $(document).ready(function() {
+            $('#roll-form').submit(function(event) {
+                event.preventDefault();
+                var formData = $(this).serialize();
+                $.ajax({
+                    url: '{{ route('rollDice') }}',
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        console.log(response)
+                        $('#resultroll').text('Result: ' + response);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error:', error);
+                    }
+                });
+            });
 
-        addButton.addEventListener('click', function () {
-            const newField = diceFields.firstElementChild.cloneNode(true);
-            newField.querySelector('.quantity').value = 1;
-            diceFields.appendChild(newField);
-        });
+            $('#add-field').click(function() {
+                var newField = $('#dice-fields').children().first().clone();
+                newField.find('.quantity').val(1);
+                $('#dice-fields').append(newField);
+            });
 
-        diceFields.addEventListener('click', function (event) {
-            if (event.target.classList.contains('remove-field')) {
-                const fieldCount = diceFields.childElementCount;
+            $(document).on('click', '.remove-field', function() {
+                var fieldCount = $('#dice-fields').children().length;
                 if (fieldCount > 1) {
-                    event.target.parentNode.remove();
+                    $(this).closest('.dice-field').remove();
                 }
-            }
+            });
         });
-    });
     </script>
+</body>
 </html>
