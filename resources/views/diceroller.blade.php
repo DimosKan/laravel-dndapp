@@ -1,30 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .container {
-            max-width: 400px;
-        }
-        .dice-field {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .dice, .quantity {
-            flex: 1;
-            margin-right: 5px;
-        }
-        .remove-field {
-            flex: 0 0 auto;
-        }
-    </style>
-</head>
-<body>
-    <div class="container mt-5">
+ <div class="container mt-5">
         <h1>Roll Dice</h1>
         <form id="roll-form">
             @csrf
@@ -48,11 +22,26 @@
 
         <div id="resultroll" class="alert alert-info mt-3" role="alert"></div>
     </div>
-
+    <style>
+        .container {
+            max-width: 400px;
+        }
+        .dice-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .dice, .quantity {
+            flex: 1;
+            margin-right: 5px;
+        }
+        .remove-field {
+            flex: 0 0 auto;
+        }
+    </style>
     <!-- Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
     <script>
         $(document).ready(function() {
             $('#roll-form').submit(function(event) {
@@ -63,8 +52,8 @@
                     type: 'POST',
                     data: formData,
                     success: function(response) {
+                        $('#resultroll').text('Result: ' + response.result);
                         console.log(response)
-                        $('#resultroll').text('Result: ' + response);
                     },
                     error: function(xhr, status, error) {
                         console.error('Error:', error);

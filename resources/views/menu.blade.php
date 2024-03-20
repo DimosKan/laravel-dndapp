@@ -1,10 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>
+
+    <div class="menu-container">
+        <ul class="menu-list">
+            <li class="menu-item">
+                <a href="/" class="menu-link">Combat Helper</a>
+            </li>
+            <li class="menu-item">
+                <a href="/worldbuilder" class="menu-link">World Builder</a>
+            </li>
+        </ul>
+    </div>
+<style>
         body {
             background-color: #f9f9f9;
             font-family: 'Times New Roman', Times, serif;
@@ -45,17 +50,3 @@
             border-color: #4CAF50;
         }
     </style>
-</head>
-<body>
-    <div class="menu-container">
-        <ul class="menu-list">
-            <li class="menu-item">
-                <a href="/" class="menu-link">Combat Helper</a>
-            </li>
-            <li class="menu-item">
-                <a href="/worldbuilder" class="menu-link">World Builder</a>
-            </li>
-        </ul>
-    </div>
-</body>
-</html>

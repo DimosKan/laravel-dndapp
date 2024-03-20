@@ -1,21 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        #resultcity {
-            padding: 10px;
-            margin-top: 20px;
-            background-color: #DFF0D8; 
-            border: 1px solid #3C763D;
-            border-radius: 5px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container mt-5">
+ <div class="container mt-5">
         <h1 class="mb-4">City desc Generator</h1>
         <form id="cityform">
             @csrf
@@ -44,9 +27,16 @@
         <div id="resultcity" class="alert alert-info mt-3" role="alert"></div>
     </div>
 
-    <!-- jQuery and Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <style>
+        #resultcity {
+            padding: 10px;
+            margin-top: 20px;
+            background-color: #DFF0D8; 
+            border: 1px solid #3C763D;
+            border-radius: 5px;
+        }
+    </style>
+    
     <script>
         $(document).ready(function() {
             $('#cityform').submit(function(event) {

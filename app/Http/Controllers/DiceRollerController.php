@@ -15,25 +15,34 @@ class DiceRollerController extends Controller
     }
 
     public function roll(Request $request)
-    {
-        $characters = $request->session()->get('characters', []);
-        $dice = $request->input('dice');
-        $quantities = $request->input('quantity');
-        $totalResult = 0;
+{
+    $dice = $request->input('dice');
+    $quantities = $request->input('quantity');
+    $totalResult = 0;
+    $results = []; 
     
-        foreach ($dice as $key => $die) {
-            $quantity = $quantities[$key];
-            $result = 0;
+    foreach ($dice as $key => $die) {
+        $quantity = $quantities[$key];
+        $result = 0;
     
-            for ($i = 0; $i < $quantity; $i++) {
-                $result += rand(1, $die);
-            }
-    
-            $totalResult += $result;
+        for ($i = 0; $i < $quantity; $i++) {
+            $roll = rand(1, $die);
+            $result += $roll;
+            $results[] = $roll;
         }
-        Session::put('result', $totalResult);
-        return view('mainpage', compact('characters', 'result'));
+    
+        $totalResult += $result;
     }
+
+    // Update session with necessary data
+    Session::put('result', $totalResult);
+    Session::put('dice_results', $results);
+    
+    // Return JSON response with necessary data
+    return response()->json([
+        'result' => $totalResult,
+    ]);
+}
     
     
 }

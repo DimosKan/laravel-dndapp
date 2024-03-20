@@ -1,11 +1,3 @@
-<!DOCTYPE html>
-<html>
-
-<head>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-</head>
-
-<body>
   <form>
     <label for="class">Class:</label>
     <select name="class" id="class"></select>
@@ -14,9 +6,6 @@
     <label for="alignment">Alignment:</label>
     <select name="alignment" id="alignment"></select>
   </form>
-</body>
-
-</html>
 
 <script>
 $(document).ready(function() {

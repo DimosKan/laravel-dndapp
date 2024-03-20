@@ -1,44 +1,55 @@
-@include('menu')
-<!--@include ('searcher' )-->
-
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-lg-3">
-            <ul class="nav nav-tabs" id="myTab" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" id="nameGenerator-tab" data-toggle="tab" href="#nameGenerator" role="tab" aria-controls="nameGenerator" aria-selected="true">AI Name Generator</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" id="cityGenerator-tab" data-toggle="tab" href="#cityGenerator" role="tab" aria-controls="cityGenerator" aria-selected="false">AI City Generator</a>
-                </li>
-            </ul>
-            <div class="tab-content" id="myTabContent">
-                <div class="tab-pane fade show active" id="nameGenerator" role="tabpanel" aria-labelledby="nameGenerator-tab">
-                    <div class="row">
-                        <div class="col-lg-11">
-                            @include('ainamegenerator')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battle Helper</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+    @include('menu')
+    <!--@include ('searcher' )-->
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-3">
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="nameGenerator-tab" data-toggle="tab" href="#nameGenerator" role="tab" aria-controls="nameGenerator" aria-selected="true">AI Name Generator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="cityGenerator-tab" data-toggle="tab" href="#cityGenerator" role="tab" aria-controls="cityGenerator" aria-selected="false">AI City Generator</a>
+                    </li>
+                </ul>
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="nameGenerator" role="tabpanel" aria-labelledby="nameGenerator-tab">
+                        <div class="row">
+                            <div class="col-lg-11">
+                                @include('ainamegenerator')
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="tab-pane fade" id="cityGenerator" role="tabpanel" aria-labelledby="cityGenerator-tab">
-                    <div class="row">
-                        <div class="col-lg-11">
-                            @include('aicitygenerator')
+                    <div class="tab-pane fade" id="cityGenerator" role="tabpanel" aria-labelledby="cityGenerator-tab">
+                        <div class="row">
+                            <div class="col-lg-11">
+                                @include('aicitygenerator')
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <div class="col-lg-3">
+                @include('diceroller')
+                @include('time')
+            </div>
+            <div class="col-lg-3">
+                @include('initiatetable')
+            </div>
         </div>
-        <div class="col-lg-3">
-            @include('diceroller')
-            
-            @include('time')
-        </div>
-        <div class="col-lg-3">
-            @include('initiatetable')
         </div>
     </div>
-
-    </div>
-</div>
-@include('footer')
+</body>
+</html>
