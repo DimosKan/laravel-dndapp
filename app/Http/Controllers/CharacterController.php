@@ -3,63 +3,57 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Initiatechars;
 
 class CharacterController extends Controller
 {
     public function index(Request $request)
     {
-        $characters = $request->session()->get('characters', []);
-        usort($characters, function ($a, $b) {
-            return $a['init'] <=> $b['init'];
-        });
 
-        return view('mainpage', compact('characters'));
+        $initiaterecords = Initiatechars::where('sessionid', 1)->orderBy('initiateroll','desc')->get();
+        if ($request->ajax()) {
+            return response()->json($initiaterecords);
+        } else {
+            return view('mainpage', compact('initiaterecords'));
+        }
     }
 
     public function addCharacter(Request $request)
     {
-        $characters = $request->session()->get('characters', []);
-        $characters[] = [
-            'id' => uniqid(),
-            'name' => $request->input('name'),
-            'hp' => $request->input('hp'),
-            'init' => $request->input('init'),
-        ];
-
-        $request->session()->put('characters', $characters);
-
-        return redirect()->route('mainpage');
+        if (is_null($request->input('init')) || is_null($request->input('hp'))){
+            return redirect()->back()->with('error','Not a number');
+        }
+        $initchar = new Initiatechars;
+        $initchar->sessionid = 1;
+        $initchar->nickname = $request->input('name');
+        $initchar->hp = $request -> input('hp') ; 
+        $initchar->initiateroll = $request->input('init');
+        $initchar->save();
+        return response()->json($initchar);
     }
 
     public function removeCharacter(Request $request, $id)
     {
-        $characters = $request->session()->get('characters', []);
-        $characters = array_filter($characters, function ($character) use ($id) {
-            return $character['id'] != $id;
-        });
-
-        $request->session()->put('characters', $characters);
-
-        return response()->json(['success' => true]);
+        $record = Initiatechars::findOrFail($id);
+        $record->delete();
     }
 
     public function resetTable(Request $request)
     {
-        $request->session()->forget('characters');
-
-        return response()->json(['success' => true]);
+        Initiatechars::where('sessionid', 1)->delete();
     }
 
     public function updateHP(Request $request, $id)
     {
-        $characters = $request->session()->get('characters', []);
-        foreach ($characters as &$character) {
-            if ($character['id'] === $id) {
-                $character['hp'] = $request->input('hp');
-                break;
-            }
+        if (is_null($request->input('hp'))){
+            return redirect()->back()->with('error','Not a number');
         }
-        $request->session()->put('characters', $characters);
+        $record = Initiatechars::findOrFail($id);
+        $newHP = $request->input('hp');
+        $record->hp = $newHP;
+        $record->save();
+        
         return response()->json(['success' => true]);
+        
     }
 }

@@ -12,8 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('Initiatechars', function (Blueprint $table) {
-            $table->id('sessionid');
-            $table->integer('charinit')->nullable('false');
+            $table->id();
+            $table->text('sessionid');//placeholder
+            $table->integer('initiateroll')->nullable('false');
             $table->text('nickname')->nullable('false');
             $table->integer('hp')->nullable('false');
             $table->timestamps();

@@ -1,4 +1,4 @@
- <div class="container mt-5">
+<div class="container mt-5">
         <h1>Roll Dice</h1>
         <form id="roll-form">
             @csrf
@@ -75,5 +75,3 @@
             });
         });
     </script>
-</body>
-</html>
