@@ -1,22 +1,33 @@
-<div class="container mt-5">
-    <h1>Character Table</h1>
-    <table id="character-table">
-        <thead>
-            <tr>
-                <th>Nickname</th>
-                <th>HP</th>
-                <th>Initiateroll</th>
-                <th>Delete</th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach($initiaterecords as $record)
-        @endforeach
-        </tbody>
-    </table>
+<link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<div class="container mt-3">
+    <h1 class="text-center">Character Table</h1>
+    <div class="table-responsive">
+        <table id="character-table" class="table table-bordered table-fixed">
+            <thead>
+                <tr>
+                    <th class="text-center">Nickname</th>
+                    <th class="text-center">HP</th>
+                    <th class="text-center">Initiate</th>
+                    <th class="text-center">Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($initiaterecords as $record)
+                <tr>
+                    <td class="text-center">{{ $record->nickname }}</td>
+                    <td class="text-center"><input class='hp-input' type='number' data-id='{{ $record->hp }}' value= response.hp ></td>
+                    <td class="text-center">{{ $record->initiateroll }}</td>
+                    <td class="text-center">
+                        <button class="btn btn-danger delete-btn" data-id="{{ $record->id }}">-</button>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 <div class="container mt-3">
-    <h5>Add Character</h5>
+    <h5 class="text-center">Add Character</h5>
     <form id="add-character-form" class="row">
         @csrf
         <div class="form-group col-md-4">
@@ -25,16 +36,37 @@
         </div>
         <div class="form-group col-md-4">
             <label for="hp">HP:</label>
-            <input type="number" name="hp" id="hp" class="form-control" required>
+            <input type="text" name="hp" id="hp" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
         </div>
         <div class="form-group col-md-4">
             <label for="init">Init:</label>
-            <input type="number" name="init" id="init" class="form-control" required>
+            <input type="text" name="init" id="init" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
         </div>
-        <button type="button" id="add-character-btn" class="btn btn-primary ml-3">Add Character</button>
-        <button id="reset-table" class="btn btn-primary ml-2">Reset Table</button>
+        <div class="col-md-12 text-center">
+            <button type="button" id="add-character-btn" class="btn btn-primary">Add Character</button>
+            <button id="reset-table" class="btn btn-danger ml-2">Reset Table</button>
+        </div>
     </form>
 </div>
+
+
+<style>
+    tr input{
+        width: 50px!important
+    }
+
+.table-fixed {
+    table-layout: fixed;
+}
+
+.table-fixed th,
+.table-fixed td {
+    width: 25%; /* Set width for each column */
+    padding: 10px; /* Add padding to cells */
+    border: 1px solid #ccc; /* Add border to cells */
+    text-align: center; /* Center-align text */
+}
+</style>
 
 <script>
     $(document).ready(function() {
@@ -47,8 +79,8 @@
                     var newRow = "<tr id='row_" + response.id + "'>" +
                         "<td>" + response.nickname + "</td>" +
                         "<td><input class='hp-input' type='number' data-id='" + response.id + "' value='" + response.hp + "'></td>" +
-                        "<td>" + response.initiateroll + "</td>" +
-                        "<td><button class='delete-btn' data-id='" + response.id + "'>Delete</button></td>" +
+                        "<td id = 'init'>" + response.initiateroll + "</td>" +
+                        "<td><button class='delete-btn btn btn-danger' data-id='" + response.id + "'>-</button></td>" +
                         "</tr>";
                     $("#character-table tbody").append(newRow);
                     $("#add-character-form")[0].reset();
@@ -60,16 +92,14 @@
         });
 
         $.get("/charactersinit", function(data) {
-            // Clear existing rows
             $("#character-table tbody").empty();
 
-            // Iterate over each record and append it to the table
             $.each(data, function(index, record) {
                 var row = "<tr id='row_" + record.id + "'>" +
                 "<td>" + record.nickname + "</td>" +
                 "<td><input class = 'hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>" +
                 "<td>" + record.initiateroll + "</td>" +
-                "<td><button class='delete-btn' data-id='" + record.id + "'>Delete</button></td>" +
+                "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>" +
                 "</tr>";
                 $("#character-table tbody").append(row);
             });
@@ -115,6 +145,7 @@
         const resetButton = document.getElementById('reset-table');
         if (resetButton) { 
             resetButton.addEventListener('dblclick', function () {
+                console.log("click")
                 fetch('/reset-table', {
                     method: 'DELETE',
                     headers: {

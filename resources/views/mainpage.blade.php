@@ -52,6 +52,7 @@
                 @include('initiatetable')
             </div>
         </div>
+        @include('chargrid')
         </div>
     </div>
 </body>

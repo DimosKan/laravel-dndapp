@@ -14,7 +14,7 @@ Route::get('/worldbuilder', function () {
 })->name('worldbuilder');
 Route::post('/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
 Route::delete('/remove-character/{id}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
-Route::post('/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
+Route::delete('/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
 Route::get('/charactersinit',[CharacterController::class, 'index'])->name('fetchinit');
 Route::patch('/update-hp/{id}', [CharacterController::class, 'updateHP'])->name('updateHP');
 Route::get('/time', [TimeController::class, 'get'])->name('time.get');
