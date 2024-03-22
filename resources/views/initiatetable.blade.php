@@ -70,6 +70,7 @@
 
 <script>
     $(document).ready(function() {
+        
         $("#add-character-btn").click(function() {
             $.ajax({
                 url: "{{ route('addCharacter') }}",
