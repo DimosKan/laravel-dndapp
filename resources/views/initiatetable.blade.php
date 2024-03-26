@@ -100,6 +100,7 @@
 
     populateCharactersArray();
     updateGrid();
+    
         $("#add-character-btn").click(function() {
             $.ajax({
                 url: "{{ route('addCharacter') }}",
