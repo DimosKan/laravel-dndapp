@@ -63,11 +63,9 @@
 
 
 let gridSize = 5,
-    // characters = [
-    //   { name: 'Frodo', hp: 100, type: 'hobbit' },
-    //   { name: 'Data', hp: 105, type: 'android' },
-    //   { name: 'Spiderman', hp: 62, type: 'human' }
-    // ];
+
+     characters = [
+     ];
 
 $('.grid')
   .css(`grid-template-columns`, `repeat(${gridSize}, 4rem)`)
@@ -86,7 +84,7 @@ $('.characters')
             $character = ui.item,
             $characters = $cell.find('.character').not($character),
             coords = [$cell.index() % gridSize, Math.floor($cell.index() / gridSize)];
-        //do stuff
+            console.log(coords)
       }
     }
   });

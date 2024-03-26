@@ -69,14 +69,45 @@
 </style>
 
 <script>
+
     $(document).ready(function() {
         
+        function updateGrid() {
+            
+        $('.characters').html(characters.map((character) =>
+            `<div class="character"><div class="stats"><p>${character.name}</p><p>hp: ${character.hp}</p></div></div>`).join(``));
+        }
+ 
+
+        function populateCharactersArray() {
+        characters = [];
+
+        // Iterate over table rows
+        $("#character-table tbody tr").each(function() {
+            var $row = $(this);
+            var name = $row.find("td:eq(0)").text().trim();
+            var hpInput = $row.find(".hp-input");
+            var hp = hpInput.data('id');
+            var id = parseInt($row.find("button.delete-btn").data("id"));
+
+            characters.push({
+                id: id,
+                name: name,
+                hp: hp
+            });
+        });
+    }
+
+    populateCharactersArray();
+    updateGrid();
         $("#add-character-btn").click(function() {
             $.ajax({
                 url: "{{ route('addCharacter') }}",
                 type: "POST",
                 data: $("#add-character-form").serialize(),
                 success: function(response) {
+                    characters.push({id: response.id ,name: response.nickname , hp:response.hp, type: "human"})
+                    updateGrid();
                     var newRow = "<tr id='row_" + response.id + "'>" +
                         "<td>" + response.nickname + "</td>" +
                         "<td><input class='hp-input' type='number' data-id='" + response.id + "' value='" + response.hp + "'></td>" +
@@ -110,13 +141,17 @@
 
         $(document).on("click", ".delete-btn", function() {
             var recordId = $(this).data("id");
-
+            
+            characters = characters.filter(function(character) {
+        return character.id !== recordId;
+    });
             $.post(deleteUrl + recordId, { 
                 _method: 'DELETE', 
                 _token: $('meta[name="csrf-token"]').attr('content')
             })
             .done(function(response) {
                 $("#row_" + recordId).remove();
+                updateGrid();
             })
             .fail(function(xhr, status, error) {
                 console.error("Error deleting entry: " + error);
@@ -146,7 +181,6 @@
         const resetButton = document.getElementById('reset-table');
         if (resetButton) { 
             resetButton.addEventListener('dblclick', function () {
-                console.log("click")
                 fetch('/reset-table', {
                     method: 'DELETE',
                     headers: {
@@ -155,6 +189,7 @@
                     }
                 }).then(response => {
                     if (response.ok) {
+                        characters = [];
                         const tbody = document.querySelector('tbody');
                         if (tbody) {
                             tbody.innerHTML = '';
