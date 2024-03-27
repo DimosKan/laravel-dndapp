@@ -75,7 +75,7 @@
         function updateGrid() {
             
         $('.characters').html(characters.map((character) =>
-            `<div class="character"><div class="stats"><p>${character.name}</p><p>hp: ${character.hp}</p></div></div>`).join(``));
+            `<div class="character"><div class="stats" id = "${character.id}"><p>${character.name}</p><p>hp: ${character.hp}</p></div></div>`).join(``));
         }
  
 

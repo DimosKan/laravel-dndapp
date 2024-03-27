@@ -6,6 +6,7 @@ use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\TimeController;
 use App\Http\Controllers\RandomNamesController;
 use App\Http\Controllers\RandomCityController;
+use App\Http\Controllers\CoordsManager;
 
 
 Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
@@ -22,5 +23,8 @@ Route::post('/time', [TimeController::class, 'update'])->name('time.update');
 Route::post('/roll', [DiceRollerController::class, 'roll'])->name("rollDice");
 Route::post('/generate-name', [RandomNamesController::class, 'generate'])->name('generate-name');
 Route::post('/generate-city', [RandomCityController::class, 'generate'])->name('generate-city');
+Route::patch('/coords/{id}',[CoordsManager::class,'update'])->name('update-coords');
+
+Route::get('/coords', [CoordsManager::class,'get'])->name('get-coords');
 
 

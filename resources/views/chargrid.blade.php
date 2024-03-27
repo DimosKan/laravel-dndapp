@@ -62,7 +62,7 @@
 <script>
 
 
-let gridSize = 5,
+let gridSize = 7,
 
      characters = [
      ];
@@ -73,7 +73,7 @@ $('.grid')
 
 $('.characters')
   .html(characters.map((character) =>
-    `<div class="character"><div class="stats"><p>${character.name}</p><p>hp: ${character.hp}</p></div></div>`).join(``))
+    `<div class="character"><div class="stats" id ='${character.id}'><p>${character.name}</p><p>hp: ${character.hp}</p></div></div>`).join(``))
   .add('.grid .cell')
   .sortable({
     connectWith: '.characters, .grid .cell',
@@ -84,8 +84,33 @@ $('.characters')
             $character = ui.item,
             $characters = $cell.find('.character').not($character),
             coords = [$cell.index() % gridSize, Math.floor($cell.index() / gridSize)];
-            console.log(coords)
+            coords = coords.toString();
+            let characterId = $character.find('.stats').attr('id');
+            updateCharacterPosition(characterId, coords)
+            
       }
     }
   });
+
+
+  function updateCharacterPosition(characterId, coords) {
+
+
+    $.ajax({
+
+
+        url: "/coords/" + characterId,
+        method: 'PATCH',
+        data: {
+          _token: $('meta[name="csrf-token"]').attr('content'),
+            newcoords: coords
+        },
+        success: function(response) {
+            console.log('Character position updated successfully');
+        },
+        error: function(xhr, status, error) {
+            console.error('Error updating character position:', error);
+        }
+    });
+}
     </script>
