@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Initiatechars;
-
+use App\Events\InitiateTableRowAdded;
 class CharacterController extends Controller
 {
     public function index(Request $request)
@@ -23,12 +23,17 @@ class CharacterController extends Controller
         if (is_null($request->input('init')) || is_null($request->input('hp'))){
             return redirect()->back()->with('error','Not a number');
         }
+
         $initchar = new Initiatechars;
         $initchar->sessionid = 1;
         $initchar->nickname = $request->input('name');
         $initchar->hp = $request -> input('hp') ; 
         $initchar->initiateroll = $request->input('init');
         $initchar->save();
+        InitiateTableRowAdded::dispatch($initchar);
+        // event(new InitiateTableRowAdded(
+            
+        // ));
         return response()->json($initchar);
     }
 
