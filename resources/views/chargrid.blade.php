@@ -92,6 +92,21 @@ $('.characters')
     }
   });
 
+  function movePawn(characterId, newCoords) {
+    // Find the pawn element by its ID
+    let $pawn = $('#' + characterId);
+
+    // Find the cell where the pawn should be moved to
+    let $cell = $('.grid .cell').eq(newCoords[1] * gridSize + newCoords[0]);
+
+    // Append the pawn to the new cell
+    $cell.append($pawn);
+}
+
+// Example usage:
+let characterId = 103;
+let newCoords = [3, 2]; // New coordinates to move the pawn to
+movePawn(characterId, newCoords);
 
   function updateCharacterPosition(characterId, coords) {
 

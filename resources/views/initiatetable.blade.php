@@ -140,7 +140,7 @@
 
         var deleteUrl = "/remove-character/";
 
-        $(document).on("click", ".delete-btn", function() {
+        $(document).on("dblclick", ".delete-btn", function() {
             var recordId = $(this).data("id");
             
             characters = characters.filter(function(character) {
