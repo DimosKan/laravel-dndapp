@@ -41,18 +41,19 @@
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-lg-3">
+                    <div class="col-lg-2">
                 @include('diceroller')
                 
                 @include('time')
             </div>
+                </div>
+            </div>
+            <div>
+            @include('chargrid')
+            </div>
             <div class="col-lg-3">
                 @include('initiatetable')
             </div>
-        </div>
-        @include('chargrid')
         </div>
     </div>
 </body>

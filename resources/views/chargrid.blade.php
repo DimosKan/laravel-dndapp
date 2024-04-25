@@ -24,7 +24,7 @@
   border-width: 2px;
   box-sizing: border-box;}
   
-.characters{
+ .characters{
   border: 2px solid gray;
   display: flex;
   gap: 1rem;
@@ -32,8 +32,10 @@
   min-height: 3rem;
   min-width: 6rem;
   padding: 1rem;
-  width: fit-content;}
- 
+  width: fit-content;
+  display:none;
+} 
+  
 .character{
   align-items: end;
   background-color: #000000;
@@ -43,7 +45,8 @@
   height: 3rem;
   justify-content: center;
   text-align: center;
-  width: 3rem;}
+  width: 3rem;
+}
   
 .character .stats{
   background-color: inherit;
@@ -60,72 +63,78 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
 <script>
+let gridSize = 8;
 
-
-let gridSize = 7,
-
-     characters = [
-     ];
-
-$('.grid')
-  .css(`grid-template-columns`, `repeat(${gridSize}, 4rem)`)
-  .html([...Array(gridSize**2)].map(() => '<div class="cell"></div>').join(''));
-
-$('.characters')
-  .html(characters.map((character) =>
-    `<div class="character"><div class="stats" id ='${character.id}'><p>${character.name}</p><p>hp: ${character.hp}</p></div></div>`).join(``))
-  .add('.grid .cell')
-  .sortable({
-    connectWith: '.characters, .grid .cell',
-    cursor: 'grabbing',
-    receive: (e, ui) => {
-      if(ui.item.parent().hasClass('cell')) {
-        let $cell = $(e.target),
-            $character = ui.item,
-            $characters = $cell.find('.character').not($character),
-            coords = [$cell.index() % gridSize, Math.floor($cell.index() / gridSize)];
-            coords = coords.toString();
-            let characterId = $character.find('.stats').attr('id');
-            updateCharacterPosition(characterId, coords)
-            
-      }
-    }
-  });
-
-  function movePawn(characterId, newCoords) {
-    // Find the pawn element by its ID
-    let $pawn = $('#' + characterId);
-
-    // Find the cell where the pawn should be moved to
-    let $cell = $('.grid .cell').eq(newCoords[1] * gridSize + newCoords[0]);
-
-    // Append the pawn to the new cell
-    $cell.append($pawn);
-}
-
-// Example usage:
-let characterId = 103;
-let newCoords = [3, 2]; // New coordinates to move the pawn to
-movePawn(characterId, newCoords);
-
-  function updateCharacterPosition(characterId, coords) {
-
-
+// Function to update character position
+function updateCharacterPosition(characterId, coords) {
     $.ajax({
-
-
         url: "/coords/" + characterId,
         method: 'PATCH',
         data: {
-          _token: $('meta[name="csrf-token"]').attr('content'),
+            _token: $('meta[name="csrf-token"]').attr('content'),
             newcoords: coords
         },
         success: function(response) {
-            console.log('Character position updated successfully');
+          refreshGrid();
+            //console.log('Character position updated successfully');
         },
         error: function(xhr, status, error) {
             console.error('Error updating character position:', error);
         }
     });
 }
-    </script>
+
+// Function to get character positions from the server
+function getCharacterPositions() {
+    return new Promise((resolve, reject) => {
+        $.ajax({
+            url: "/coords",
+            method: 'GET',
+            success: function(response) {
+                resolve(response);
+            },
+            error: function(xhr, status, error) {
+                reject(error);
+            }
+        });
+    });
+}
+
+// Function to refresh the grid with updated character positions
+function refreshGrid() {
+    getCharacterPositions().then(characterjson => {
+        $('.grid').empty().css(`grid-template-columns`, `repeat(${gridSize}, 4rem)`)
+            .html([...Array(gridSize**2)].map((i, j) => {
+                let cellContent = '';
+                characterjson.forEach(character => {
+                    let [x, y] = character.coords.split(',');
+                    if (parseInt(x) === j % gridSize && parseInt(y) === Math.floor(j / gridSize)) {
+                        cellContent += `<div class="character"><div class="stats" id="${character.id}"><p>${character.nickname}</p><p>hp: ${character.hp}</p></div></div>`;
+                    }
+                });
+                return `<div class="cell">${cellContent}</div>`;
+            }).join(''));
+
+        $('.grid .cell').sortable({
+            connectWith: '.characters, .grid .cell',
+            cursor: 'grabbing',
+            receive: (e, ui) => {
+                if(ui.item.parent().hasClass('cell')) {
+                    let $cell = $(e.target),
+                        $character = ui.item,
+                        coords = [$cell.index() % gridSize, Math.floor($cell.index() / gridSize)];
+                    coords = coords.toString();
+                    let characterId = $character.find('.stats').attr('id');
+                    updateCharacterPosition(characterId, coords);
+                }
+                
+            }
+        });
+    }).catch(error => {
+        console.error('Error getting character positions:', error);
+    });
+}
+
+refreshGrid();
+
+</script>

@@ -29,6 +29,7 @@ class CharacterController extends Controller
         $initchar->nickname = $request->input('name');
         $initchar->hp = $request -> input('hp') ; 
         $initchar->initiateroll = $request->input('init');
+        $initchar->coords = '1,1';
         $initchar->save();
         InitiateTableRowAdded::dispatch($initchar);
         // event(new InitiateTableRowAdded(

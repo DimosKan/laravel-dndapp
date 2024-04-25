@@ -7,7 +7,8 @@ use App\Http\Controllers\TimeController;
 use App\Http\Controllers\RandomNamesController;
 use App\Http\Controllers\RandomCityController;
 use App\Http\Controllers\CoordsManager;
-
+use App\Http\Controllers\SortableController;
+use App\Models\SortableSession;
 
 Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
 Route::get('/worldbuilder', function () {
@@ -26,5 +27,7 @@ Route::post('/generate-city', [RandomCityController::class, 'generate'])->name('
 Route::patch('/coords/{id}',[CoordsManager::class,'update'])->name('update-coords');
 
 Route::get('/coords', [CoordsManager::class,'get'])->name('get-coords');
+Route::get('/get-sortable-data',[SortableController::class,'get']);
+Route::any('/save-sortable-data',[SortableController::class,'store']);
 
 

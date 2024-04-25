@@ -1,6 +1,6 @@
 <link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
 <div class="container mt-3">
-    <h1 class="text-center">Character Table</h1>
+    <h1 class="text-center">Character Table</h1><button id="refresh-table" class="btn btn-warning ml-2">Refresh</button>
     <div class="table-responsive">
         <table id="character-table" class="table table-bordered table-fixed">
             <thead>
@@ -72,13 +72,6 @@
 
     $(document).ready(function() {
         
-        function updateGrid() {
-            
-        $('.characters').html(characters.map((character) =>
-            `<div class="character"><div class="stats" id = "${character.id}"><p>${character.name}</p><p>hp: ${character.hp}</p></div></div>`).join(``));
-        }
- 
-
         function populateCharactersArray() {
         characters = [];
 
@@ -99,7 +92,6 @@
     }
 
     populateCharactersArray();
-    updateGrid();
     
         $("#add-character-btn").click(function() {
             $.ajax({
@@ -108,7 +100,7 @@
                 data: $("#add-character-form").serialize(),
                 success: function(response) {
                     characters.push({id: response.id ,name: response.nickname , hp:response.hp, type: "human"})
-                    updateGrid();
+                    refreshGrid();
                     var newRow = "<tr id='row_" + response.id + "'>" +
                         "<td>" + response.nickname + "</td>" +
                         "<td><input class='hp-input' type='number' data-id='" + response.id + "' value='" + response.hp + "'></td>" +
@@ -152,7 +144,7 @@
             })
             .done(function(response) {
                 $("#row_" + recordId).remove();
-                updateGrid();
+                refreshGrid();
             })
             .fail(function(xhr, status, error) {
                 console.error("Error deleting entry: " + error);
@@ -171,7 +163,7 @@
                     hp: newHP
                 },
                 success: function(response) {
-
+                    refreshGrid();
                 },
                 error: function(xhr, status, error) {
                     console.error("Error updating HP: " + error);
