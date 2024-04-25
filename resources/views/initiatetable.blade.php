@@ -5,7 +5,7 @@
         <table id="character-table" class="table table-bordered table-fixed">
             <thead>
                 <tr>
-                    <th class="text-center">Nickname</th>
+                    <th class="text-center">Name</th>
                     <th class="text-center">HP</th>
                     <th class="text-center">Initiate</th>
                     <th class="text-center">Delete</th>
@@ -27,10 +27,10 @@
     </div>
 </div>
 <div class="container mt-3">
-    <h5 class="text-center">Add Character</h5>
+    <h5 class="text-center" style="color:white;">Add Character</h5>
     <form id="add-character-form" class="row">
         @csrf
-        <div class="form-group col-md-4">
+        <div class="form-group col-md-4" id = "add-character-form">
             <label for="name">Name:</label>
             <input type="text" name="name" id="name" class="form-control" required>
         </div>

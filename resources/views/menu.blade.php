@@ -12,10 +12,20 @@
 <style>
         body {
             /* background-color: #f9f9f9; */
-            font-family: 'Times New Roman', Times, serif;
-            background-image: url("../pictures/background.jpg")!important;
-            /*background-color: #cccccc;*/
+            font-family: "MedievalSharp", sans-serif;
+            background-image: url("/background.jpg");
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             
+        }
+
+        #diceroller, #myTab, #cityGenerator-tab, #myTabContent, #character-table, #add-character-form{
+            background: rgba(255, 255, 255,  0.7) ; 
+            box-shadow: rgba(50, 50, 93, 0.25) 0px 30px 60px -12px inset, rgba(0, 0, 0, 0.3) 0px 18px 36px -18px inset;
+            border-radius: 10px
+        }
+        .grid{
+            background: rgba(255, 255, 255,  0.2) ;
         }
 
         .menu-container {
