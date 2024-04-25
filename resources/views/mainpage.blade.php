@@ -14,7 +14,6 @@
 <body>
     @include('menu')
     <!--@include ('searcher' )-->
-
     <div class="container-fluid">
         <div class="row">
             <div class="col-lg-3">
@@ -41,15 +40,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-2">
-                @include('diceroller')
-                
-                @include('time')
-            </div>
+                    <div class="col-lg-11">
+                        @include('diceroller')
+                    </div>
                 </div>
             </div>
             <div>
-            @include('chargrid')
+                @include('time')
+                @include('chargrid')
             </div>
             <div class="col-lg-3">
                 @include('initiatetable')

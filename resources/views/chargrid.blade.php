@@ -10,6 +10,7 @@
    .grid{
   border: 2px solid gray;
   display: grid;
+  margin-top:20px;
   width: fit-content;}
   
 .grid .cell{
@@ -63,9 +64,8 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
 <script>
-let gridSize = 8;
+let gridSize = 10;
 
-// Function to update character position
 function updateCharacterPosition(characterId, coords) {
     $.ajax({
         url: "/coords/" + characterId,
@@ -76,7 +76,6 @@ function updateCharacterPosition(characterId, coords) {
         },
         success: function(response) {
           refreshGrid();
-            //console.log('Character position updated successfully');
         },
         error: function(xhr, status, error) {
             console.error('Error updating character position:', error);
@@ -84,7 +83,6 @@ function updateCharacterPosition(characterId, coords) {
     });
 }
 
-// Function to get character positions from the server
 function getCharacterPositions() {
     return new Promise((resolve, reject) => {
         $.ajax({
@@ -100,7 +98,6 @@ function getCharacterPositions() {
     });
 }
 
-// Function to refresh the grid with updated character positions
 function refreshGrid() {
     getCharacterPositions().then(characterjson => {
         $('.grid').empty().css(`grid-template-columns`, `repeat(${gridSize}, 4rem)`)

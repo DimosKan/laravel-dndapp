@@ -1,6 +1,6 @@
 <link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
 <div class="container mt-3">
-    <h1 class="text-center">Character Table</h1><button id="refresh-table" class="btn btn-warning ml-2">Refresh</button>
+    <h1 class="text-center">Character Table</h1>
     <div class="table-responsive">
         <table id="character-table" class="table table-bordered table-fixed">
             <thead>
@@ -71,27 +71,23 @@
 <script>
 
     $(document).ready(function() {
-        
-        function populateCharactersArray() {
-        characters = [];
+        function refreshTable() {
+            $.get("/charactersinit", function(data) {
+                $("#character-table tbody").empty();
 
-        // Iterate over table rows
-        $("#character-table tbody tr").each(function() {
-            var $row = $(this);
-            var name = $row.find("td:eq(0)").text().trim();
-            var hpInput = $row.find(".hp-input");
-            var hp = hpInput.data('id');
-            var id = parseInt($row.find("button.delete-btn").data("id"));
-
-            characters.push({
-                id: id,
-                name: name,
-                hp: hp
+                $.each(data, function(index, record) {
+                    var row = "<tr id='row_" + record.id + "'>" +
+                    "<td>" + record.nickname + "</td>" +
+                    "<td><input class='hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>" +
+                    "<td class='init'>" + record.initiateroll + "</td>" +
+                    "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>" +
+                    "</tr>";
+                    $("#character-table tbody").append(row);
+                });
             });
-        });
-    }
+        }
 
-    populateCharactersArray();
+
     
         $("#add-character-btn").click(function() {
             $.ajax({
@@ -99,7 +95,6 @@
                 type: "POST",
                 data: $("#add-character-form").serialize(),
                 success: function(response) {
-                    characters.push({id: response.id ,name: response.nickname , hp:response.hp, type: "human"})
                     refreshGrid();
                     var newRow = "<tr id='row_" + response.id + "'>" +
                         "<td>" + response.nickname + "</td>" +
@@ -109,6 +104,7 @@
                         "</tr>";
                     $("#character-table tbody").append(newRow);
                     $("#add-character-form")[0].reset();
+                    refreshTable();
                 },
                 error: function(xhr, status, error) {
                     console.error("Error adding character: " + error);
@@ -134,10 +130,7 @@
 
         $(document).on("dblclick", ".delete-btn", function() {
             var recordId = $(this).data("id");
-            
-            characters = characters.filter(function(character) {
-        return character.id !== recordId;
-    });
+
             $.post(deleteUrl + recordId, { 
                 _method: 'DELETE', 
                 _token: $('meta[name="csrf-token"]').attr('content')
@@ -182,7 +175,7 @@
                     }
                 }).then(response => {
                     if (response.ok) {
-                        characters = [];
+                        refreshGrid();
                         const tbody = document.querySelector('tbody');
                         if (tbody) {
                             tbody.innerHTML = '';

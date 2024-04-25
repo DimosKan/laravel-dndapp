@@ -11,14 +11,18 @@
     </div>
 <style>
         body {
-            background-color: #f9f9f9;
+            /* background-color: #f9f9f9; */
             font-family: 'Times New Roman', Times, serif;
+            background-image: url("../pictures/background.jpg")!important;
+            /*background-color: #cccccc;*/
+            
         }
 
         .menu-container {
             max-width: 800px;
             margin: auto;
             padding-top: 50px;
+            margin-bottom: 20px;
         }
 
         .menu-list {
