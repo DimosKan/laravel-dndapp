@@ -5,7 +5,7 @@
                 <a href="/" class="menu-link">Combat Helper</a>
             </li>
             <li class="menu-item">
-                <a href="/worldbuilder" class="menu-link">World Builder</a>
+                <a href="/professions" class="menu-link">Professions</a>
             </li>
         </ul>
     </div>

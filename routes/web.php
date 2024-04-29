@@ -8,12 +8,12 @@ use App\Http\Controllers\RandomNamesController;
 use App\Http\Controllers\RandomCityController;
 use App\Http\Controllers\CoordsManager;
 use App\Http\Controllers\SortableController;
-use App\Models\SortableSession;
+
 
 Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
-Route::get('/worldbuilder', function () {
-    return view('worldbuilder');
-})->name('worldbuilder');
+Route::get('/professions', function () {
+    return view('professions');
+})->name('professions');
 Route::post('/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
 Route::delete('/remove-character/{id}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
 Route::delete('/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
