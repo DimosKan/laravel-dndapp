@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Herbalism Profession Algorithm</title>
-    <!-- Bootstrap CSS -->
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body>
     <div class="container mt-5">
         <h1 class="mb-4">Herbalism Profession Algorithm</h1>
@@ -24,7 +25,7 @@
                             <option value="non-specific">Non-specific</option>
                         </select>
                     </div>
-                    <div class="form-group form-check">
+                    <div class="form-group form-check" id="rareContainer">
                         <input type="checkbox" class="form-check-input" id="rareCheckbox">
                         <label class="form-check-label" for="rareCheckbox">Rare</label>
                     </div>
@@ -38,23 +39,25 @@
             </div>
         </div>
     </div>
-
-    <!-- Bootstrap JS and jQuery (optional) -->
+    <style>
+        .container {
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: rgba(50, 50, 93, 0.25) 0px 30px 60px -12px inset, rgba(0, 0, 0, 0.3) 0px 18px 36px -18px inset;
+            border-radius: 10px
+        }
+    </style>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script>
 
-const commonFlowers = ["Rosemary", "Lavender", "Chamomile", "Sage", "Thyme"];
-const rareFlowers = ["Nightshade", "Mandrake", "Wolfsbane", "Belladonna", "Foxglove"];
+        const commonFlowers = ["Peacebloom", "Silverleaf", "Earthroot", "Mageroyal", "Briarthorn", "Stranglekelp", "Bruiseweed", "Grave Moss (if near graveyard)", "Wild Steelbloom", "Kingsblood", "Argyrius' whisker", "Liferoot", "Fadeleaf", "Goldthorn", "Dragon's Teeth", "Firebloom", "Sungrass", "Blidweed", "Ghost Mushroom", "Heritel's tears", "Golden Sansam", "Mountain Silversage", "Sorrowmoss", "Icecap"];
+        const rareFlowers = ["Purple Lotus", "Dreamfoil", "Black Lotus", "Fel Lotus"];
 
-        // JavaScript code goes here
-        // Function to roll a dice with specified sides
         function rollDice(sides) {
             return Math.floor(Math.random() * sides) + 1;
         }
 
-        // Function to calculate specific mode
         function specificMode(hours, rare) {
             let totalFound = 0;
             for (let i = 0; i < hours; i++) {
@@ -70,53 +73,71 @@ const rareFlowers = ["Nightshade", "Mandrake", "Wolfsbane", "Belladonna", "Foxgl
             return totalFound;
         }
 
-        // Function to calculate non-specific mode
         function nonSpecificMode(hours) {
-    let commonFound = 0;
-    let rareFound = 0;
-    for (let i = 0; i < hours; i++) {
-        const roll = rollDice(4);
-        if (roll < 4) {
-            const commonIndex = rollDice(commonFlowers.length) - 1;
-            commonFound++;
-            console.log(`You found ${commonFlowers[commonIndex]}.`);
-        } else {
-            const rareIndex = rollDice(rareFlowers.length) - 1;
-            rareFound++;
-            console.log(`You found ${rareFlowers[rareIndex]}.`);
-        }
-    }
-    return { common: commonFound, rare: rareFound };
-}
+            let collectedHerbs = {};
 
+            for (let i = 0; i < hours; i++) {
+                const roll = rollDice(4);
+                let herbArray = roll < 4 ? commonFlowers : rareFlowers; // Determine which array to choose from
+                const herbIndex = rollDice(herbArray.length);
+                const herbName = herbArray[herbIndex - 1];
 
-        // Function to handle form submission
-        function handleSubmit() {
-    const hours = parseInt(document.getElementById("hours").value);
-    const mode = document.getElementById("mode").value;
-    const rareCheckbox = document.getElementById("rareCheckbox");
-    const rare = rareCheckbox.checked;
-    const outputDiv = document.getElementById("output");
+                const quantity = roll < 4 ? rollDice(10) : rollDice(8);
 
-    if (!isNaN(hours) && hours > 0) {
-        let total = 0;
-        if (mode === "specific") {
-            if (rare) {
-                total = specificMode(hours, true);
-            } else {
-                total = specificMode(hours, false);
+                if (!collectedHerbs.hasOwnProperty(herbName)) {
+                    collectedHerbs[herbName] = quantity;
+                } else {
+                    collectedHerbs[herbName] += quantity;
+                }
             }
-            outputDiv.innerHTML = `<p class="text-success">In specific mode, you found <strong>${total}</strong> of the specific herb.</p>`;
-        } else if (mode === "non-specific") {
-            const results = nonSpecificMode(hours);
-            outputDiv.innerHTML = `<p class="text-success">In non-specific mode, you found <strong>${results.common}</strong> common herbs and <strong>${results.rare}</strong> rare herbs.</p>`;
-        } else {
-            outputDiv.innerHTML = `<p class="text-danger">Invalid mode selected.</p>`;
+
+            return collectedHerbs;
         }
-    } else {
-        outputDiv.innerHTML = `<p class="text-danger">Please input a valid number of hours.</p>`;
-    }
-}
+
+        function handleSubmit() {
+            const hours = parseInt(document.getElementById("hours").value);
+            const mode = document.getElementById("mode").value;
+            const outputDiv = document.getElementById("output");
+            const rare = rareCheckbox.checked;
+            if (!isNaN(hours) && hours > 0) {
+                let results = {};
+                if (mode === "specific") {
+                    if (rare) {
+                        total = specificMode(hours, true);
+                    } else {
+                        total = specificMode(hours, false);
+                    }
+                    outputDiv.innerHTML = `<p class="text-success">In specific mode, you found <strong>${total}</strong> of the specific herb.</p>`;
+                } else if (mode === "non-specific") {
+                    results = nonSpecificMode(hours);
+                    let output = "<p class='text-success'>In non-specific mode, you found:</p>";
+                    for (const herb in results) {
+                        output += `<p><strong>${results[herb]}</strong> ${herb}</p>`;
+                    }
+                    outputDiv.innerHTML = output;
+                } else {
+                    outputDiv.innerHTML = "<p class='text-danger'>Invalid mode selected.</p>";
+                }
+            } else {
+                outputDiv.innerHTML = "<p class='text-danger'>Please input a valid number of hours.</p>";
+            }
+        }
+
+        function handleModeChange() {
+            const mode = document.getElementById("mode").value;
+            const rareCheckbox = document.getElementById("rareContainer");
+
+            if (mode === "non-specific") {
+                rareCheckbox.style.display = "none";
+            } else {
+                rareCheckbox.style.display = "block";
+            }
+        }
+
+        document.getElementById("mode").addEventListener("change", handleModeChange);
+
+        handleModeChange();
     </script>
 </body>
+
 </html>
