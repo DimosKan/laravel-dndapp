@@ -205,7 +205,7 @@
         let noblesCount = 0;
 
         for (let i = 0; i < fiveMinuteBlocks; i++) {
-            copperSum += rollDice(8);
+            copperSum += rollDice(8)*5;
 
             if (rollDice(20) === 20) {
                 noblesCount++;
