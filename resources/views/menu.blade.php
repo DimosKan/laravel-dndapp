@@ -7,6 +7,13 @@
             <li class="menu-item">
                 <a href="/professions" class="menu-link">Professions</a>
             </li>
+            <li class="menu-item">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="logout-button menu-link float">Logout</button>
+                </form>
+            </li>
+        </form>
         </ul>
     </div>
 <style>
@@ -26,6 +33,12 @@
         }
         .grid{
             background: rgba(255, 255, 255,  0.2) ;
+        }
+
+        .float{
+            position: fixed;
+            top: 10px;
+            right: 10px;
         }
 
         .menu-container {
