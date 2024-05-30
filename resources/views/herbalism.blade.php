@@ -205,7 +205,7 @@
         let noblesCount = 0;
 
         for (let i = 0; i < fiveMinuteBlocks; i++) {
-            copperSum += rollDice(8);
+            copperSum += rollDice(6)*10;
 
             if (rollDice(20) === 20) {
                 noblesCount++;
@@ -224,7 +224,7 @@
         }
 
         copperSum += copperSum * bonusPercentage;
-        copperSum += noblesCount * 500; // 5 golds * 100 (to convert to copper)
+        copperSum += noblesCount * 100; // 5 golds * 100 (to convert to copper)
         let goldPieces = Math.floor(copperSum / 100);
         let silverPieces = Math.floor((copperSum % 100) / 10);
         let copperPieces = Math.round(copperSum % 10);
