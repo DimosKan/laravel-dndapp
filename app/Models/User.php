@@ -45,6 +45,16 @@ class User extends Authenticatable
 
     public function campaigns()
     {
-        return $this->belongsToMany(Campaign::class, 'campaignusers', 'userId', 'campaignId');
+        return $this->belongsToMany(Campaign::class, 'usercampaigns', 'userId', 'campaignId');
     }
+
+    public function sentInvitations()
+{
+    return $this->hasMany(Invitation::class, 'senderId');
+}
+
+public function receivedInvitations()
+{
+    return $this->hasMany(Invitation::class, 'receiverId');
+}
 }

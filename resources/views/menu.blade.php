@@ -8,6 +8,9 @@
                 <a href="/professions" class="menu-link">Professions</a>
             </li>
             <li class="menu-item">
+                <a href="/mysessionlist" class="menu-link">My Sessions</a>
+            </li>
+            <li class="menu-item">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="logout-button menu-link float">Logout</button>

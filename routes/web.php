@@ -18,7 +18,6 @@ Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
-    
     Route::get('/professions', function () {
         return view('professions');
     })->name('professions');
@@ -28,6 +27,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/createnewcampaign', function(){
         return view ('newcampaignform');
     })->name('createnewcampaign');
+    Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+    Route::post('/invitations/send', [CampaignController::class, 'sendInvitation'])->name('invitations.send');
+    Route::get('/invitations/check', [CampaignController::class, 'checkInvitations'])->name('invitations.check');
+    Route::get('/campaigns', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::post('/add-campaign', [CampaignController::class, 'create'])->name('addCampaign');
     Route::post('/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
     Route::delete('/remove-character/{id}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
