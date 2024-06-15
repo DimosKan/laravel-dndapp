@@ -43,6 +43,10 @@ class CampaignController extends Controller
         return redirect()->back()->with('success', 'Campaign created successfully.');
 }
 
+public function sessionLoader(){
+    
+}
+
 public function show()
 {
         $userId = Auth::id();
@@ -54,12 +58,43 @@ public function show()
         foreach ($userCampaigns as $userCampaign) {
             $campaign = $userCampaign->campaign;
             $campaigns[] = [
+                'id'=> $campaign->id,
                 'CampaignName' => $campaign->CampaignName,
                 'CampaignOwner' => $campaign->CampaignOwner,
             ];
         }
-        info($campaign);
         return response()->json(['campaigns' => $campaigns]);
+}
+
+public function delete($id)
+{
+    $user = Auth::user();
+    $campaign = Campaign::findOrFail($id);
+
+    if ($campaign->owner_id == $user->id) {
+        UserCampaign::where('campaign_id', $campaign->id)->delete();
+        $campaign->delete();
+
+        return response()->json(['message' => 'Campaign and associated entries deleted.']);
+    } else {
+        UserCampaign::where('userId', $user->id)
+                    ->where('campaignId', $campaign->id)
+                    ->delete();
+
+        return response()->json(['message' => 'Your entry for this campaign deleted.']);
+    }
+}
+
+public function leaveCampaign($id)
+{
+    $user = Auth::user();
+    $campaign = Campaign::findOrFail($id);
+
+    UserCampaign::where('userId', $user->id)
+                ->where('campaignId', $campaign->id)
+                ->delete();
+
+    return response()->json(['message' => 'You have left this campaign.']);
 }
 
 public function index()
@@ -73,8 +108,8 @@ public function sendInvitation(Request $request)
 {
     $validator = Validator::make($request->all(), [
         'email' => 'required|email',
+        'campaignId' => 'required|exists:campaigns,id'
     ]);
-
     if ($validator->fails()) {
         return response()->json(['error' => $validator->errors()->first()], 422);
     }
@@ -86,12 +121,29 @@ public function sendInvitation(Request $request)
     }
 
     $sender = Auth::user();
-    $campaignId = 1; // Replace with your actual logic to get campaignId
+
+    if ($receiver->id == $sender->id) {
+        return response()->json(['error' => 'You cannot invite yourself.'], 422);
+    }
+
+    $campaign = Campaign::find($request->campaignId);
+    if ($campaign->owner_id != $sender->id) {
+        return response()->json(['error' => 'You can only invite users to campaigns you own.'], 403);
+    }
+
+    $existingInvitation = Invitation::where('senderId', $sender->id)
+    ->where('receiverId', $receiver->id)
+    ->where('campaignId', $campaign->id)
+    ->first();
+
+    if ($existingInvitation) {
+    return response()->json(['error' => 'User is already invited to this campaign.'], 422);
+    }
 
     $invitation = Invitation::create([
         'senderId' => $sender->id,
         'receiverId' => $receiver->id,
-        'campaignId' => $campaignId,
+        'campaignId' => $request->campaignId,
     ]);
 
     return response()->json(['message' => 'User invited.']);
@@ -103,5 +155,22 @@ public function checkInvitations()
     $invitations = $user->receivedInvitations()->with('campaign')->get();
 
     return response()->json(['invitations' => $invitations]);
+}
+
+public function respondInvitation(Request $request, $id)
+{
+    $invitation = Invitation::findOrFail($id);
+    $userId = Auth::id();
+
+    if ($request->action === 'join') {
+        UserCampaign::create([
+            'userId' => $userId,
+            'campaignId' => $invitation->campaignId,
+        ]);
+    }
+
+    $invitation->delete();
+
+    return response()->json(['message' => 'Invitation response recorded.']);
 }
 }

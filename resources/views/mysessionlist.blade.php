@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 <body>
+@include('menu')
     <div class="container">
         <div class="card">
             <div class="card-header">Your Campaigns</div>
@@ -15,6 +16,7 @@
                 <table id="campaignsTable" class="table table-bordered">
                     <thead>
                         <tr>
+                            <th>Select</th>
                             <th>Campaign Name</th>
                             <th>Owner</th>
                             <th>Action</th>
@@ -80,9 +82,13 @@
                         $.each(response.campaigns, function(index, campaign) {
                             $('#campaignsTable tbody').append(`
                                 <tr>
+                                    <td><input type="radio" name="campaignId" value="${campaign.id}"></td>
                                     <td>${campaign.CampaignName}</td>
                                     <td>${campaign.CampaignOwner}</td>
-                                    <td><button class="btn btn-primary mb-3">Join</button></td>
+                                    <td>
+                                        <button class="btn btn-primary mb-3" onclick="joinCampaign(${campaign.id})">Join</button>
+                                        ${campaign.isOwner ? '<button class="btn btn-danger mb-3" onclick="deleteCampaign(' + campaign.id + ')">Delete Campaign</button>' : '<button class="btn btn-danger mb-3" onclick="deleteUserCampaign(' + campaign.id + ')">Leave Campaign</button>'}
+                                    </td>
                                 </tr>
                             `);
                         });
@@ -100,13 +106,23 @@
             $('#invitationForm').submit(function(e) {
                 e.preventDefault();
                 var email = $('#email').val();
+                var campaignId = $('input[name="campaignId"]:checked').val();
+
+                if (!campaignId) {
+                    alert("You must select a campaign to invite someone to.");
+                    return;
+                }
                 
                 $.ajax({
                     url: '{{ route('invitations.send') }}',
                     method: 'POST',
-                    data: { email: email },
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        email: email,
+                        campaignId: campaignId
+                    },
                     success: function(response) {
-                        alert("eeey");
+                        alert("User invited.");
                     },
                     error: function(xhr, status, error) {
                         alert(xhr.responseJSON.error);
@@ -122,10 +138,9 @@
                     success: function(response) {
                         $('#invitationsReceived tbody').empty();
 
-                        // Iterate through received invitations and append rows to table
                         $.each(response.invitations, function(index, invitation) {
                             var message = `User ${invitation.senderId} invited you to join ${invitation.campaignName} at ${invitation.createdAt}`;
-                            var action = '<button class="btn btn-success">Join</button> <button class="btn btn-danger">Delete</button>';
+                            var action = '<button class="btn btn-success" onclick="respondInvitation(' + invitation.id + ', \'join\')">Join</button> <button class="btn btn-danger" onclick="respondInvitation(' + invitation.id + ', \'delete\')">Delete</button>';
                             $('#invitationsReceived tbody').append(`
                                 <tr>
                                     <td>${message}</td>
@@ -143,6 +158,66 @@
             fetchInvitationsReceived();
             setInterval(fetchInvitationsReceived, 180000);
         });
+
+        function joinCampaign(campaignId) {
+            $.ajax({
+                url: `/campaign/${campaignId}`,
+                method: 'GET',
+                data: { _token: '{{ csrf_token() }}' },
+                success: function(response) {
+                    alert(response.message);
+                },
+                error: function(xhr, status, error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function Campaign(campaignId) {
+            $.ajax({
+                url: `/campaigns/${campaignId}`,
+                method: 'DELETE',
+                data: { _token: '{{ csrf_token() }}' },
+                success: function(response) {
+                    fetchCampaigns();
+                    alert(response.message);
+                },
+                error: function(xhr, status, error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function deleteUserCampaign(campaignId) {
+            $.ajax({
+                url: `/user/campaigns/leave/${campaignId}`,
+                method: 'DELETE',
+                data: { _token: '{{ csrf_token() }}' },
+                success: function(response) {
+                    fetchCampaigns();
+                    alert(response.message);
+                },
+                error: function(xhr, status, error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function respondInvitation(invitationId, action) {
+            $.ajax({
+                url: `/invitations/respond/${invitationId}`,
+                method: 'POST',
+                data: { action: action, _token: '{{ csrf_token() }}' },
+                success: function(response) {
+                    fetchInvitationsReceived();
+                    alert(response.message);
+                },
+                error: function(xhr, status, error) {
+                    console.error(error);
+                    fetchInvitationsReceived();
+                }
+            });
+        }
     </script>
 </body>
 </html>
