@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class Time extends Model
 {
     protected $table = 'times';
-    protected $fillable = ['year', 'month', 'day', 'hour', 'minute', 'second'];
+    protected $fillable = ['sessionid','year', 'month', 'day', 'hour', 'minute', 'second'];
 
-    public function campaign()
+    public function time()
     {
-        return $this->belongsTo(Campaign::class);
+        return $this->hasOne(Time::class, 'campaign_id', 'id');
     }
 }

@@ -43,8 +43,14 @@ class CampaignController extends Controller
         return redirect()->back()->with('success', 'Campaign created successfully.');
 }
 
-public function sessionLoader(){
-    
+public function sessionLoader(Request $request){
+    $campaignId = request()->route('id');
+    $userId = Auth::id();
+    $userCampaigns = UserCampaign::where('userId',$userId)->where('campaignId' , $campaignId)->get();
+    if (!$userCampaigns){
+        return response()->json(['message' => 'You are not part of this campaign.']);
+    }
+    return view('mainpage');
 }
 
 public function show()

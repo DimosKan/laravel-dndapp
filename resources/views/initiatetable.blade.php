@@ -1,191 +1,157 @@
-<link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
-<div class="container mt-3">
-    <h1 class="text-center">Character Table</h1>
-    <div class="table-responsive">
-        <table id="character-table" class="table table-bordered table-fixed">
-            <thead>
-                <tr>
-                    <th class="text-center">Name</th>
-                    <th class="text-center">HP</th>
-                    <th class="text-center">Initiate</th>
-                    <th class="text-center">Delete</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($initiaterecords as $record)
-                <tr>
-                    <td class="text-center">{{ $record->nickname }}</td>
-                    <td class="text-center"><input class='hp-input' type='number' data-id='{{ $record->hp }}' value= response.hp ></td>
-                    <td class="text-center">{{ $record->initiateroll }}</td>
-                    <td class="text-center">
-                        <button class="btn btn-danger delete-btn" data-id="{{ $record->id }}">-</button>
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign</title>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <style>
+        tr input {
+            width: 50px !important;
+        }
+        .table-fixed {
+            table-layout: fixed;
+        }
+        .table-fixed th,
+        .table-fixed td {
+            width: 25%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-3">
+        <h1 class="text-center">Character Table</h1>
+        <div class="table-responsive">
+            <table id="character-table" class="table table-bordered table-fixed">
+                <thead>
+                    <tr>
+                        <th class="text-center">Name</th>
+                        <th class="text-center">HP</th>
+                        <th class="text-center">Initiate</th>
+                        <th class="text-center">Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated here by jQuery -->
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
-<div class="container mt-3">
-    <h5 class="text-center" style="color:white;">Add Character</h5>
-    <form id="add-character-form" class="row">
-        @csrf
-        <div class="form-group col-md-4" id = "add-character-form">
-            <label for="name">Name:</label>
-            <input type="text" name="name" id="name" class="form-control" required>
-        </div>
-        <div class="form-group col-md-4">
-            <label for="hp">HP:</label>
-            <input type="text" name="hp" id="hp" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
-        </div>
-        <div class="form-group col-md-4">
-            <label for="init">Init:</label>
-            <input type="text" name="init" id="init" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
-        </div>
-        <div class="col-md-12 text-center">
-            <button type="button" id="add-character-btn" class="btn btn-primary">Add Character</button>
-            <button id="reset-table" class="btn btn-danger ml-2">Reset Table</button>
-        </div>
-    </form>
-</div>
+    <div class="container mt-3">
+        <h5 class="text-center">Add Character</h5>
+        <form id="add-character-form" class="row">
+            @csrf
+            <div class="form-group col-md-4">
+                <label for="name">Name:</label>
+                <input type="text" name="name" id="name" class="form-control" required>
+            </div>
+            <div class="form-group col-md-4">
+                <label for="hp">HP:</label>
+                <input type="text" name="hp" id="hp" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
+            </div>
+            <div class="form-group col-md-4">
+                <label for="init">Init:</label>
+                <input type="text" name="init" id="init" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
+            </div>
+            <div class="col-md-12 text-center">
+                <button type="button" id="add-character-btn" class="btn btn-primary">Add Character</button>
+                <button id="reset-table" class="btn btn-danger ml-2">Reset Table</button>
+            </div>
+        </form>
+    </div>
 
 
-<style>
-    tr input{
-        width: 50px!important
-    }
+    <script>
+        $(document).ready(function() {
+            var campaignId = '{{ request()->route('id') }}';
 
-.table-fixed {
-    table-layout: fixed;
-}
-
-.table-fixed th,
-.table-fixed td {
-    width: 25%; /* Set width for each column */
-    padding: 10px; /* Add padding to cells */
-    border: 1px solid #ccc; /* Add border to cells */
-    text-align: center; /* Center-align text */
-}
-</style>
-
-<script>
-
-    $(document).ready(function() {
-        function refreshTable() {
-            $.get("/charactersinit", function(data) {
-                $("#character-table tbody").empty();
-
-                $.each(data, function(index, record) {
-                    var row = "<tr id='row_" + record.id + "'>" +
-                    "<td>" + record.nickname + "</td>" +
-                    "<td><input class='hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>" +
-                    "<td class='init'>" + record.initiateroll + "</td>" +
-                    "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>" +
-                    "</tr>";
-                    $("#character-table tbody").append(row);
-                });
-            });
-        }
-
-
-    
-        $("#add-character-btn").click(function() {
-            $.ajax({
-                url: "{{ route('addCharacter') }}",
-                type: "POST",
-                data: $("#add-character-form").serialize(),
-                success: function(response) {
-                    refreshGrid();
-                    var newRow = "<tr id='row_" + response.id + "'>" +
-                        "<td>" + response.nickname + "</td>" +
-                        "<td><input class='hp-input' type='number' data-id='" + response.id + "' value='" + response.hp + "'></td>" +
-                        "<td id = 'init'>" + response.initiateroll + "</td>" +
-                        "<td><button class='delete-btn btn btn-danger' data-id='" + response.id + "'>-</button></td>" +
+            function refreshTable() {
+                $.get("/campaign/" + campaignId + "/characters", function(data) {
+                    $("#character-table tbody").empty();
+                    $.each(data, function(index, record) {
+                        var row = "<tr id='row_" + record.id + "'>" +
+                        "<td>" + record.nickname + "</td>" +
+                        "<td><input class='hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>" +
+                        "<td class='init'>" + record.initiateroll + "</td>" +
+                        "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>" +
                         "</tr>";
-                    $("#character-table tbody").append(newRow);
-                    $("#add-character-form")[0].reset();
-                    refreshTable();
-                },
-                error: function(xhr, status, error) {
-                    console.error("Error adding character: " + error);
-                }
-            });
-        });
+                        $("#character-table tbody").append(row);
+                    });
+                });
+            }
 
-        $.get("/charactersinit", function(data) {
-            $("#character-table tbody").empty();
-
-            $.each(data, function(index, record) {
-                var row = "<tr id='row_" + record.id + "'>" +
-                "<td>" + record.nickname + "</td>" +
-                "<td><input class = 'hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>" +
-                "<td>" + record.initiateroll + "</td>" +
-                "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>" +
-                "</tr>";
-                $("#character-table tbody").append(row);
-            });
-        });
-
-        var deleteUrl = "/remove-character/";
-
-        $(document).on("dblclick", ".delete-btn", function() {
-            var recordId = $(this).data("id");
-
-            $.post(deleteUrl + recordId, { 
-                _method: 'DELETE', 
-                _token: $('meta[name="csrf-token"]').attr('content')
-            })
-            .done(function(response) {
-                $("#row_" + recordId).remove();
-                refreshGrid();
-            })
-            .fail(function(xhr, status, error) {
-                console.error("Error deleting entry: " + error);
-            });
-        });
-
-    $(document).on("change", ".hp-input", function() {
-            var recordId = $(this).data("id");
-            var newHP = $(this).val();
-
-            $.ajax({
-                url: "/update-hp/" + recordId,
-                type: "patch",
-                data: {
-                    _token: $('meta[name="csrf-token"]').attr('content'),
-                    hp: newHP
-                },
-                success: function(response) {
-                    refreshGrid();
-                },
-                error: function(xhr, status, error) {
-                    console.error("Error updating HP: " + error);
-                }
-            });
-        });
-
-        const resetButton = document.getElementById('reset-table');
-        if (resetButton) { 
-            resetButton.addEventListener('dblclick', function () {
-                fetch('/reset-table', {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    }
-                }).then(response => {
-                    if (response.ok) {
+            $("#add-character-btn").click(function() {
+                $.ajax({
+                    url: "/campaign/" + campaignId + "/add-character",
+                    type: "POST",
+                    data: $("#add-character-form").serialize(),
+                    success: function(response) {
+                        refreshTable();
                         refreshGrid();
-                        const tbody = document.querySelector('tbody');
-                        if (tbody) {
-                            tbody.innerHTML = '';
-                        }
+                        $("#add-character-form")[0].reset(); // Clear the form fields
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Error adding character: " + error);
                     }
-                }).catch(error => {
-                    console.error('Error:', error);
                 });
             });
-        }
-    });
-</script>
 
+            $(document).on("dblclick", ".delete-btn", function() {
+                var recordId = $(this).data("id");
+                $.ajax({
+                    url: "/campaign/" + campaignId + "/remove-character/" + recordId,
+                    type: "DELETE",
+                    data: { _token: '{{ csrf_token() }}' },
+                    success: function(response) {
+                        refreshTable();
+                        refreshGrid();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Error deleting entry: " + error);
+                    }
+                });
+            });
+
+            $(document).on("change", ".hp-input", function() {
+                var recordId = $(this).data("id");
+                var newHP = $(this).val();
+                $.ajax({
+                    url: "/campaign/" + campaignId + "/update-hp/" + recordId,
+                    type: "PATCH",
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        hp: newHP
+                    },
+                    success: function(response) {
+                        refreshTable();
+                        refreshGrid();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Error updating HP: " + error);
+                    }
+                });
+            });
+
+            $("#reset-table").dblclick(function() {
+                $.ajax({
+                    url: "/campaign/" + campaignId + "/reset-table",
+                    type: "DELETE",
+                    data: { _token: '{{ csrf_token() }}' },
+                    success: function(response) {
+                        refreshTable();
+                        refreshGrid();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("Error resetting table: " + error);
+                    }
+                });
+            });
+            refreshTable();
+            refreshGrid();
+        });
+    </script>
+</body>
+</html>

@@ -4,62 +4,53 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Initiatechars;
-use App\Events\InitiateTableRowAdded;
+use Illuminate\Support\Facades\Auth;
+
 class CharacterController extends Controller
 {
-    public function index(Request $request)
+    public function index($campaignId)
     {
-
-        $initiaterecords = Initiatechars::where('sessionid', 1)->orderBy('initiateroll','desc')->get();
-        if ($request->ajax()) {
-            return response()->json($initiaterecords);
-        } else {
-            return view('mainpage', compact('initiaterecords'));
-        }
+        return view('mainpage', compact('campaignId'));
     }
 
-    public function addCharacter(Request $request)
+    public function getCharacters($campaignId)
     {
-        if (is_null($request->input('init')) || is_null($request->input('hp'))){
-            return redirect()->back()->with('error','Not a number');
-        }
+        $initiaterecords = Initiatechars::where('sessionid', $campaignId)->orderBy('initiateroll', 'desc')->get();
+        return response()->json($initiaterecords);
+    }
 
+    public function addCharacter(Request $request, $campaignId)
+    {
         $initchar = new Initiatechars;
-        $initchar->sessionid = 1;
+        $initchar->sessionid = $campaignId;
         $initchar->nickname = $request->input('name');
-        $initchar->hp = $request -> input('hp') ; 
+        $initchar->hp = $request->input('hp');
         $initchar->initiateroll = $request->input('init');
         $initchar->coords = '1,1';
         $initchar->save();
-        InitiateTableRowAdded::dispatch($initchar);
-        // event(new InitiateTableRowAdded(
-            
-        // ));
+
         return response()->json($initchar);
     }
 
-    public function removeCharacter(Request $request, $id)
+    public function removeCharacter($campaignId, $characterId)
     {
-        $record = Initiatechars::findOrFail($id);
+        $record = Initiatechars::where('sessionid', $campaignId)->findOrFail($characterId);
         $record->delete();
-    }
-
-    public function resetTable(Request $request)
-    {
-        Initiatechars::where('sessionid', 1)->delete();
-    }
-
-    public function updateHP(Request $request, $id)
-    {
-        if (is_null($request->input('hp'))){
-            return redirect()->back()->with('error','Not a number');
-        }
-        $record = Initiatechars::findOrFail($id);
-        $newHP = $request->input('hp');
-        $record->hp = $newHP;
-        $record->save();
-        
         return response()->json(['success' => true]);
-        
+    }
+
+    public function resetTable($campaignId)
+    {
+        Initiatechars::where('sessionid', $campaignId)->delete();
+        return response()->json(['success' => true]);
+    }
+
+    public function updateHP(Request $request, $campaignId, $characterId)
+    {
+        $record = Initiatechars::where('sessionid', $campaignId)->findOrFail($characterId);
+        $record->hp = $request->input('hp');
+        $record->save();
+
+        return response()->json(['success' => true]);
     }
 }

@@ -3,9 +3,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
-
-
-
 <style>
    .grid{
   border: 2px solid gray;
@@ -64,6 +61,8 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
 <script>
+    
+var campaignId = '{{ request()->route('id') }}';
 let gridSize = 10;
 
 function updateCharacterPosition(characterId, coords) {
@@ -86,7 +85,7 @@ function updateCharacterPosition(characterId, coords) {
 function getCharacterPositions() {
     return new Promise((resolve, reject) => {
         $.ajax({
-            url: "/coords",
+            url: "/coords/"+campaignId,
             method: 'GET',
             success: function(response) {
                 resolve(response);
@@ -111,7 +110,6 @@ function refreshGrid() {
                 });
                 return `<div class="cell">${cellContent}</div>`;
             }).join(''));
-
         $('.grid .cell').sortable({
             connectWith: '.characters, .grid .cell',
             cursor: 'grabbing',
@@ -124,11 +122,10 @@ function refreshGrid() {
                     let characterId = $character.find('.stats').attr('id');
                     updateCharacterPosition(characterId, coords);
                 }
-                
             }
         });
     }).catch(error => {
-        console.error('Error getting character positions:', error);
+        console.error('Error', error);
     });
 }
 

@@ -8,7 +8,7 @@ class SortableController extends Controller
 {
     public function get(Request $request)
     {
-
+        
         $result = sortableSession::where('sessionid', 1)
                    ->orderBy('sortablestring', 'asc')
                    ->first();

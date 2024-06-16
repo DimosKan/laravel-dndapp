@@ -86,7 +86,7 @@
                                     <td>${campaign.CampaignName}</td>
                                     <td>${campaign.CampaignOwner}</td>
                                     <td>
-                                        <button class="btn btn-primary mb-3" onclick="joinCampaign(${campaign.id})">Join</button>
+                                        <a class="btn btn-primary mb-3" href="/campaign/${campaign.id}">Join</a>
                                         ${campaign.isOwner ? '<button class="btn btn-danger mb-3" onclick="deleteCampaign(' + campaign.id + ')">Delete Campaign</button>' : '<button class="btn btn-danger mb-3" onclick="deleteUserCampaign(' + campaign.id + ')">Leave Campaign</button>'}
                                     </td>
                                 </tr>
