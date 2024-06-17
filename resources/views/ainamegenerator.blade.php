@@ -54,11 +54,9 @@
                         _token: $('meta[name="csrf-token"]').attr('content')
                     },
                     success: function(response) {
-                        // Remove loading indicator and display result
                         $('#result').text(response.name);
                     },
                     error: function(xhr, status, error) {
-                        // Remove loading indicator and display error message
                         $('#result').html('<div class="alert alert-danger" role="alert">Error: Failed to generate name</div>');
                         console.error('Error:', error);
                     }

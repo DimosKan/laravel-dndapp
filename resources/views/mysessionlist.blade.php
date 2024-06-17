@@ -57,20 +57,17 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Invitations received will be loaded dynamically here -->
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS and dependencies -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
 
     <script>
         $(document).ready(function() {
-            // Function to fetch campaigns and populate campaigns table
             function fetchCampaigns() {
                 $.ajax({
                     url: "{{ route('campaigns.show') }}",
@@ -78,7 +75,6 @@
                     success: function(response) {
                         $('#campaignsTable tbody').empty();
 
-                        // Iterate through campaigns and append rows to table
                         $.each(response.campaigns, function(index, campaign) {
                             $('#campaignsTable tbody').append(`
                                 <tr>
@@ -98,11 +94,8 @@
                     }
                 });
             }
-
-            // Call fetchCampaigns initially
             fetchCampaigns();
 
-            // AJAX for sending invitation
             $('#invitationForm').submit(function(e) {
                 e.preventDefault();
                 var email = $('#email').val();
@@ -130,7 +123,6 @@
                 });
             });
 
-            // Function to fetch invitations received and populate table
             function fetchInvitationsReceived() {
                 $.ajax({
                     url: '{{ route('invitations.check') }}',
@@ -156,7 +148,7 @@
             }
 
             fetchInvitationsReceived();
-            setInterval(fetchInvitationsReceived, 180000);
+            setInterval(fetchInvitationsReceived, 5000);
         });
 
         function joinCampaign(campaignId) {

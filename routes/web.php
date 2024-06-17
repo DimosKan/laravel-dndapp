@@ -18,7 +18,10 @@ Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('regi
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/', [CharacterController::class, 'index'])->name('mainpage');
+    Route::get('/', function(){
+        return redirect()->route('mysessionlist');
+    }
+    )->name('mainpage');
     Route::get('/professions', function () {
         return view('professions');
     })->name('professions');
@@ -42,16 +45,20 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/invitations/respond/{id}', [CampaignController::class, 'respondInvitation'])->name('invitations.respond');
     Route::post('/invitations/send', [CampaignController::class, 'sendInvitation'])->name('invitations.send');
     Route::get('/invitations/check', [CampaignController::class, 'checkInvitations'])->name('invitations.check');
+    
     Route::get('/campaigns', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::post('/add-campaign', [CampaignController::class, 'create'])->name('addCampaign');
-    //Route::get('/time', [TimeController::class, 'get'])->name('time.get');
+
+    Route::get('/time', [TimeController::class, 'get'])->name('time.get');
     Route::post('/time/{id}', [TimeController::class, 'update'])->name('time.update');
+
     Route::post('/roll', [DiceRollerController::class, 'roll'])->name('rollDice');
+
     Route::post('/generate-name', [RandomNamesController::class, 'generate'])->name('generate-name');
     Route::post('/generate-city', [RandomCityController::class, 'generate'])->name('generate-city');
+
     Route::patch('/coords/{id}', [CoordsManager::class, 'update'])->name('update-coords');
     Route::get('/coords/{id}', [CoordsManager::class, 'get'])->name('get-coords');
-    //Route::get('/get-sortable-data', [SortableController::class, 'get']);
-    //Route::any('/save-sortable-data', [SortableController::class, 'store']);
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
