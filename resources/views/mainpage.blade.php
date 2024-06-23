@@ -14,6 +14,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
+    @include('navbar');
     @include('menu')
     <!--@include ('searcher' )-->
     <div class="container-fluid">

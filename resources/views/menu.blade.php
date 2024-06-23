@@ -1,20 +1,11 @@
 
     <div class="menu-container">
         <ul class="menu-list">
-            <li class="menu-item">
-                <a href="/" class="menu-link">Combat Helper</a>
-            </li>
-            <li class="menu-item">
-                <a href="/professions" class="menu-link">Professions</a>
-            </li>
-            <li class="menu-item">
+        <li class="menu-item">
                 <a href="/mysessionlist" class="menu-link">My Sessions</a>
             </li>
             <li class="menu-item">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="logout-button menu-link float">Logout</button>
-                </form>
+                <a href="/professions" class="menu-link">Professions</a>
             </li>
         </form>
         </ul>

@@ -19,7 +19,6 @@
                 type: 'POST',
                 data: formData,
                 success: function(response) {
-                    console.log('Time updated successfully');
                 },
                 error: function(xhr, status, error) {
                     console.error(xhr.responseText);

@@ -17,14 +17,14 @@ class CampaignController extends Controller
 {
     public function create(Request $request)
     {
-
-        DB::transaction(function () use ($request) {
-            $campaign = Campaign::create([
-                'CampaignName' => $request->CampaignName,
-                'CampaignOwner' => $request->user()->name,
-                'owner_id' => $request->user()->id,
-            ]);
-
+        try {
+            DB::transaction(function () use ($request) {
+                $campaign = Campaign::create([
+                    'CampaignName' => $request->CampaignName,
+                    'CampaignOwner' => $request->user()->name,
+                    'owner_id' => $request->user()->id,
+                ]);
+    
                 $now = Carbon::now();
                 $time = Time::create([
                     'year' => $now->year,
@@ -36,12 +36,16 @@ class CampaignController extends Controller
                     'date' => $now->toDateString(),
                 ]);
     
-            $campaign->time()->save($time);
-            $request->user()->campaigns()->attach($campaign->id);
-        });
+                $campaign->time()->save($time);
+                $request->user()->campaigns()->attach($campaign->id);
+            });
     
-        return redirect()->back()->with('success', 'Campaign created successfully.');
-}
+            return redirect('/mysessionlist')->with('success', 'Campaign created successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'An error occurred while creating the campaign. Please try again.']);
+        }
+    }
+    
 
 public function sessionLoader(Request $request){
     $campaignId = request()->route('id');

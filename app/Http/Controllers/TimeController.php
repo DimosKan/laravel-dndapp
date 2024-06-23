@@ -27,9 +27,7 @@ class TimeController extends Controller
         $time->day = $dateTime->format('d');
         $time->hour = $dateTime->format('H');
         $time->minute = $dateTime->format('i');
-        // Add this if your Time model also has a seconds field.
         // $time->second = $dateTime->format('s');
-
         $time->save();
 
         return response()->json(['message' => 'Time updated successfully'], 200);
