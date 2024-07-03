@@ -10,6 +10,7 @@ use App\Http\Controllers\RandomCityController;
 use App\Http\Controllers\CoordsManager;
 use App\Http\Controllers\SortableController;
 use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\UserRolePermissionController;
 
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -62,3 +63,26 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
+
+
+
+Route::group(['middleware' => ['role:super-admin|admin']], function() {
+
+    Route::resource('permissions', App\Http\Controllers\PermissionController::class);
+    Route::get('permissions/{permissionId}/delete', [App\Http\Controllers\PermissionController::class, 'destroy']);
+
+    Route::resource('roles', App\Http\Controllers\RoleController::class);
+    Route::get('roles/{roleId}/delete', [App\Http\Controllers\RoleController::class, 'destroy']);
+    Route::get('roles/{roleId}/give-permissions', [App\Http\Controllers\RoleController::class, 'addPermissionToRole']);
+    Route::put('roles/{roleId}/give-permissions', [App\Http\Controllers\RoleController::class, 'givePermissionToRole']);
+    Route::resource('users', App\Http\Controllers\UserController::class);
+    Route::get('users/{userId}/delete', [App\Http\Controllers\UserController::class, 'destroy']);
+
+});
+
+Route::get('/admin-panel', function () {
+    $roles = \Spatie\Permission\Models\Role::all();
+    $permissions = \Spatie\Permission\Models\Permission::all();
+    $users = \App\Models\User::with('roles')->get();
+    return view('admin-panel', compact('roles', 'permissions', 'users'));
+})->middleware(['auth']);
