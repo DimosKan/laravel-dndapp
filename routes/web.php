@@ -34,11 +34,6 @@ Route::middleware('auth:sanctum')->group(function () {
     })->name('createnewcampaign');
 
     Route::get('/campaign/{id}/characters', [CharacterController::class, 'getCharacters']);
-    Route::post('/campaign/{id}/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
-    Route::delete('/campaign/{id}/remove-character/{characterId}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
-    Route::delete('/campaign/{id}/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
-    Route::patch('/campaign/{id}/update-hp/{characterId}', [CharacterController::class, 'updateHP'])->name('updateHP');
-    
     Route::delete('/user/campaigns/{id}', [CampaignController::class, 'delete'])->name('campaigns.delete');
     Route::delete('/user/campaigns/leave/{id}', [CampaignController::class, 'leaveCampaign'])->name('campaigns.leave');
     Route::get('/campaign/{id}', [CampaignController::class, 'sessionLoader'])->name('campaign.show');
@@ -46,22 +41,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/invitations/respond/{id}', [CampaignController::class, 'respondInvitation'])->name('invitations.respond');
     Route::post('/invitations/send', [CampaignController::class, 'sendInvitation'])->name('invitations.send');
     Route::get('/invitations/check', [CampaignController::class, 'checkInvitations'])->name('invitations.check');
-    
     Route::get('/campaigns', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::post('/add-campaign', [CampaignController::class, 'create'])->name('addCampaign');
-
     Route::get('/time', [TimeController::class, 'get'])->name('time.get');
-    Route::post('/time/{id}', [TimeController::class, 'update'])->name('time.update');
-
     Route::post('/roll', [DiceRollerController::class, 'roll'])->name('rollDice');
+    Route::get('/coords/{id}', [CoordsManager::class, 'get'])->name('get-coords');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get("/{id}/isOwner", [Authcontroller::class, "isOwner"])->name("isOwner");
+    Route::get('/time/{id}', [TimeController::class, 'getTime'])->name('time.get');
+});
 
+Route::middleware(['auth:sanctum', 'IsOwner'])->group(function () {
+    Route::post('/time/{id}', [TimeController::class, 'update'])->name('time.update');
+    Route::post('/campaign/{id}/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
+    Route::delete('/campaign/{id}/remove-character/{characterId}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
+    Route::delete('/campaign/{id}/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
+    Route::patch('/campaign/{id}/update-hp/{characterId}', [CharacterController::class, 'updateHP'])->name('updateHP');
+    Route::patch('/coords/{id}', [CoordsManager::class, 'update'])->name('update-coords');
     Route::post('/generate-name', [RandomNamesController::class, 'generate'])->name('generate-name');
     Route::post('/generate-city', [RandomCityController::class, 'generate'])->name('generate-city');
-
-    Route::patch('/coords/{id}', [CoordsManager::class, 'update'])->name('update-coords');
-    Route::get('/coords/{id}', [CoordsManager::class, 'get'])->name('get-coords');
-
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
 
@@ -70,7 +68,6 @@ Route::group(['middleware' => ['role:super-admin|admin']], function() {
 
     Route::resource('permissions', App\Http\Controllers\PermissionController::class);
     Route::get('permissions/{permissionId}/delete', [App\Http\Controllers\PermissionController::class, 'destroy']);
-
     Route::resource('roles', App\Http\Controllers\RoleController::class);
     Route::get('roles/{roleId}/delete', [App\Http\Controllers\RoleController::class, 'destroy']);
     Route::get('roles/{roleId}/give-permissions', [App\Http\Controllers\RoleController::class, 'addPermissionToRole']);

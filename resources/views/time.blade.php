@@ -1,17 +1,29 @@
 <div>
     @php
         $campaignId = request()->route('id');
-        $time = \App\Models\Time::where("campaign_id", $campaignId)->first();
     @endphp
     <form action="{{ route('time.update', ['id' => $campaignId]) }}" method="POST" id="time-form">
         @csrf 
         <label for="birthdaytime" style="color:white;">World Time</label>
-        <input type="datetime-local" id="birthdaytime" name="birthdaytime" value="{{ sprintf('%04d-%02d-%02dT%02d:%02d', $time->year, $time->month, $time->day, $time->hour, $time->minute) }}">
+        <input type="datetime-local" id="birthdaytime" name="birthdaytime" value="">
     </form>
 </div>
 <script>
     $(document).ready(function() {
         var campaignId = '{{ $campaignId }}';
+
+        // Fetch time from controller
+        $.ajax({
+            url: `/time/${campaignId}`,
+            type: 'GET',
+            success: function(response) {
+                $('#birthdaytime').val(response.time);
+            },
+            error: function(xhr, status, error) {
+                console.error(xhr.responseText);
+            }
+        });
+
         $('#birthdaytime').change(function() {
             var formData = $('#time-form').serialize();
             $.ajax({

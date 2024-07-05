@@ -29,7 +29,7 @@
                 <thead>
                     <tr>
                         <th class="text-center">Name</th>
-                        <th class="text-center">HP</th>
+                        <th class="text-center" id = "hpcolumn">HP</th>
                         <th class="text-center">Initiate</th>
                         <th class="text-center">Delete</th>
                     </tr>
@@ -40,7 +40,7 @@
             </table>
         </div>
     </div>
-    <div class="container mt-3">
+    <div class="container mt-3" id = "characterForm">
         <h5 class="text-center">Add Character</h5>
         <form id="add-character-form" class="row">
             @csrf
@@ -48,7 +48,7 @@
                 <label for="name">Name:</label>
                 <input type="text" name="name" id="name" class="form-control" required>
             </div>
-            <div class="form-group col-md-4">
+            <div  class="form-group col-md-4">
                 <label for="hp">HP:</label>
                 <input type="text" name="hp" id="hp" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
             </div>
@@ -73,9 +73,13 @@
                     $("#character-table tbody").empty();
                     $.each(data, function(index, record) {
                         var row = "<tr id='row_" + record.id + "'>" +
-                        "<td>" + record.nickname + "</td>" +
-                        "<td><input class='hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>" +
-                        "<td class='init'>" + record.initiateroll + "</td>" +
+                        "<td>" + record.nickname + "</td>";
+
+                        if (window.isOwner == 1) {
+                            row += "<td><input class='hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>";
+                        }
+
+                        row += "<td class='init'>" + record.initiateroll + "</td>" +
                         "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>" +
                         "</tr>";
                         $("#character-table tbody").append(row);
@@ -91,7 +95,7 @@
                     success: function(response) {
                         refreshTable();
                         refreshGrid();
-                        $("#add-character-form")[0].reset(); // Clear the form fields
+                        $("#add-character-form")[0].reset();
                     },
                     error: function(xhr, status, error) {
                         console.error("Error adding character: " + error);

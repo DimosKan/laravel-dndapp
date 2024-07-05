@@ -12,13 +12,39 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        $(document).ready(function() {
+            const url = window.location.pathname;
+            const campaignId = url.split('/').pop();
+            $.ajax({
+                url: `/${campaignId}/isOwner`,
+                type: 'GET',
+                success: function(response) {
+                    window.isOwner = (response == 1);
+                    if (response == 0) {
+                        $('#myTabContent').hide();
+                        $('#nameGenerator-tab').hide();
+                        $('#cityGenerator-tab').hide();
+                        $('#myTab').hide();
+                        $('#characterForm').hide();
+                        $("#birthdaytime").prop("readonly", true);
+                        $('#hpcolumn').hide();
+                    }
+
+                },
+                error: function(xhr) {
+                    console.error('Error checking ownership:', xhr);
+                }
+            });
+        });
+    </script>
 </head>
 <body>
-    @include('navbar');
+    @include('navbar')
     @include('menu')
     <!--@include ('searcher' )-->
     <div class="container-fluid">
-        <div class="row">
+        <div  class="row">
             <div class="col-lg-3">
                 <ul class="nav nav-tabs" id="myTab" role="tablist">
                     <li class="nav-item">
@@ -44,7 +70,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-11" id = "diceroller">
+                <div class="col-lg-11" id="diceroller">
                     @include('diceroller')
                 </div>
             </div>

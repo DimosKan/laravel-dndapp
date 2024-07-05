@@ -109,20 +109,22 @@ function refreshGrid() {
                 });
                 return `<div class="cell">${cellContent}</div>`;
             }).join(''));
-        $('.grid .cell').sortable({
-            connectWith: '.characters, .grid .cell',
-            cursor: 'grabbing',
-            receive: (e, ui) => {
-                if(ui.item.parent().hasClass('cell')) {
-                    let $cell = $(e.target),
-                        $character = ui.item,
-                        coords = [$cell.index() % gridSize, Math.floor($cell.index() / gridSize)];
-                    coords = coords.toString();
-                    let characterId = $character.find('.stats').attr('id');
-                    updateCharacterPosition(characterId, coords);
+        if (window.isOwner ==1){
+            $('.grid .cell').sortable({
+                connectWith: '.characters, .grid .cell',
+                cursor: 'grabbing',
+                receive: (e, ui) => {
+                    if(ui.item.parent().hasClass('cell')) {
+                        let $cell = $(e.target),
+                            $character = ui.item,
+                            coords = [$cell.index() % gridSize, Math.floor($cell.index() / gridSize)];
+                        coords = coords.toString();
+                        let characterId = $character.find('.stats').attr('id');
+                        updateCharacterPosition(characterId, coords);
+                    }
                 }
-            }
-        });
+            });
+    }
     }).catch(error => {
         console.error('Error', error);
     });
