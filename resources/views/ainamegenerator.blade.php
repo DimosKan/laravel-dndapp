@@ -38,6 +38,7 @@
     <script>
         $(document).ready(function() {
             $('#nameForm').submit(function(event) {
+                var campaignId = '{{ request()->route('id') }}';
                 event.preventDefault();
                 
                 var race = $('#race').val();
@@ -46,7 +47,7 @@
                 $('#result').html('<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>');
 
                 $.ajax({
-                    url: '/generate-name',
+                    url: '/generate-name/' + campaignId  ,
                     type: 'POST',
                     data: {
                         race: race,

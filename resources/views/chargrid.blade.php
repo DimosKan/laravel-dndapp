@@ -62,11 +62,12 @@
 <script>
     
 var campaignId = '{{ request()->route('id') }}';
+
 let gridSize = 10;
 
 function updateCharacterPosition(characterId, coords) {
     $.ajax({
-        url: "/coords/" + characterId,
+        url: "/coords/"+ campaignId +"/update-coords/"+ characterId,
         method: 'PATCH',
         data: {
             _token: $('meta[name="csrf-token"]').attr('content'),
@@ -109,7 +110,7 @@ function refreshGrid() {
                 });
                 return `<div class="cell">${cellContent}</div>`;
             }).join(''));
-        if (window.isOwner ==1){
+        if (window.isOwner ==1 || window.isMod == 1){
             $('.grid .cell').sortable({
                 connectWith: '.characters, .grid .cell',
                 cursor: 'grabbing',

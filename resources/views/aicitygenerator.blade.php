@@ -41,15 +41,14 @@
         $(document).ready(function() {
             $('#cityform').submit(function(event) {
                 event.preventDefault();
-                
+                var campaignId = '{{ request()->route('id') }}';
                 var type = $('#type').val();
                 var location = $('#location').val();
                 
-                // Display loading indicator
                 $('#resultcity').html('<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>');
 
                 $.ajax({
-                    url: '/generate-city',
+                    url: '/generate-city/' + campaignId,
                     type: 'POST',
                     data: {
                         type: type,

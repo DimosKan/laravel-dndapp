@@ -7,9 +7,10 @@ use App\Models\Initiatechars;
 class CoordsManager extends Controller
 {
 
-    public function update(Request $request, $id){
+    public function update(Request $request){
+        $pawnId = $request->route('pawnId');
         $newcoords = $request->input('newcoords');
-        $record = Initiatechars::findOrFail($id);
+        $record = Initiatechars::findOrFail($pawnId);
         $record->coords = $newcoords;
         $record->save();
     }

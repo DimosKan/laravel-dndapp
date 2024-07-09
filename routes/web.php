@@ -8,7 +8,6 @@ use App\Http\Controllers\DiceRollerController;
 use App\Http\Controllers\RandomNamesController;
 use App\Http\Controllers\RandomCityController;
 use App\Http\Controllers\CoordsManager;
-use App\Http\Controllers\SortableController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\UserRolePermissionController;
 
@@ -48,18 +47,24 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/coords/{id}', [CoordsManager::class, 'get'])->name('get-coords');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get("/{id}/isOwner", [Authcontroller::class, "isOwner"])->name("isOwner");
+    Route::get("/{id}/isMod", [Authcontroller::class, "isMod"])->name("isMod");
     Route::get('/time/{id}', [TimeController::class, 'getTime'])->name('time.get');
+    Route::get('/campaign/{id}/members', [CampaignController::class, 'getMembers']);
+    Route::post('/campaign/{id}/track', [CampaignController::class, 'trackUser']);
+
 });
 
-Route::middleware(['auth:sanctum', 'IsOwner'])->group(function () {
+Route::middleware(['auth:sanctum', 'IsOwnerOrMod'])->group(function () {
     Route::post('/time/{id}', [TimeController::class, 'update'])->name('time.update');
     Route::post('/campaign/{id}/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
     Route::delete('/campaign/{id}/remove-character/{characterId}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
     Route::delete('/campaign/{id}/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
     Route::patch('/campaign/{id}/update-hp/{characterId}', [CharacterController::class, 'updateHP'])->name('updateHP');
-    Route::patch('/coords/{id}', [CoordsManager::class, 'update'])->name('update-coords');
-    Route::post('/generate-name', [RandomNamesController::class, 'generate'])->name('generate-name');
-    Route::post('/generate-city', [RandomCityController::class, 'generate'])->name('generate-city');
+    Route::patch('/coords/{id}/update-coords/{pawnId}', [CoordsManager::class, 'update'])->name('update-coords');
+    Route::post('/generate-name/{id}', [RandomNamesController::class, 'generate'])->name('generate-name');
+    Route::post('/generate-city/{id}', [RandomCityController::class, 'generate'])->name('generate-city');
+    Route::post('/campaign/{campaignId}/promote/{userId}', [CampaignController::class, 'promoteMember']);
+    Route::post('/campaign/{campaignId}/demote/{userId}', [CampaignController::class, 'demoteMember']);
 });
 
 

@@ -9,33 +9,56 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>
         $(document).ready(function() {
             const url = window.location.pathname;
             const campaignId = url.split('/').pop();
-            $.ajax({
-                url: `/${campaignId}/isOwner`,
-                type: 'GET',
-                success: function(response) {
-                    window.isOwner = (response == 1);
-                    if (response == 0) {
-                        $('#myTabContent').hide();
-                        $('#nameGenerator-tab').hide();
-                        $('#cityGenerator-tab').hide();
-                        $('#myTab').hide();
-                        $('#characterForm').hide();
-                        $("#birthdaytime").prop("readonly", true);
-                        $('#hpcolumn').hide();
+            
+            function fetchOwnerStatus(campaignId) {
+                $.ajax({
+                    url: `/${campaignId}/isOwner`,
+                    type: 'GET',
+                    success: function(response) {
+                        window.isOwner = (response == 1);
+                    },
+                    error: function(xhr) {
+                        console.error('Error checking ownership:', xhr);
                     }
+                });
+            }
+            
+            function fetchModStatus(campaignId) {
+                $.ajax({
+                    url: `/${campaignId}/isMod`,
+                    type: 'GET',
+                    success: function(response) {
+                        window.isMod = (response == 1);
+                    },
+                    error: function(xhr) {
+                        console.error('Error checking moderator status:', xhr);
+                    }
+                });
+            }
 
-                },
-                error: function(xhr) {
-                    console.error('Error checking ownership:', xhr);
+            function hideElements(){
+
+                if (window.isMod == 0 && window.isOwner == 0){ 
+                $('#myTabContent').hide();
+                $('#nameGenerator-tab').hide();
+                $('#cityGenerator-tab').hide();
+                $('#myTab').hide();
+                $('#characterForm').hide();
+                $("#birthdaytime").prop("readonly", true);
+                $('#hpcolumn').hide();
+                $('#deletecolumn').hide();
                 }
-            });
+            }
+            
+            fetchOwnerStatus(campaignId);
+            fetchModStatus(campaignId);
+            hideElements()
         });
     </script>
 </head>
@@ -44,7 +67,7 @@
     @include('menu')
     <!--@include ('searcher' )-->
     <div class="container-fluid">
-        <div  class="row">
+        <div class="row">
             <div class="col-lg-3">
                 <ul class="nav nav-tabs" id="myTab" role="tablist">
                     <li class="nav-item">
@@ -70,8 +93,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-11" id="diceroller">
+                <div class="col-lg-11" id="diceroller-container">
                     @include('diceroller')
+                    @include('onlinelist')
                 </div>
             </div>
             <div>
@@ -80,6 +104,7 @@
             </div>
             <div class="col-lg-3">
                 @include('initiatetable')
+                
             </div>
         </div>
     </div>

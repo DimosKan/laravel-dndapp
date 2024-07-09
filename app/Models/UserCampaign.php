@@ -10,6 +10,8 @@ class UserCampaign extends Model
     protected $fillable = [
         'userId',
         'campaignId',
+        'last_active',
+        'isMod'
     ];
 
     public function user()

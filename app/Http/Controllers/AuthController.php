@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Models\Campaign;
+use App\Models\UserCampaign;
 
 class AuthController extends Controller
 {
@@ -74,5 +75,21 @@ class AuthController extends Controller
         //     return $count;
         // });
         return $count;
+    }
+
+    public function isMod(Request $request){
+
+        $userId = Auth::id();
+        $campaignId = $request->route('id');
+    
+        $userCampaign = UserCampaign::where('campaignId', $campaignId)
+                                    ->where('userId', $userId)
+                                    ->first(['isMod']);
+    
+        if (!$userCampaign) {
+            throw new \Exception("User is not associated with this campaign or campaign does not exist.");
+        }
+        
+        return $userCampaign['isMod'];
     }
 }

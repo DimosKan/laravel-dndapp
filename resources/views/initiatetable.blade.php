@@ -31,7 +31,7 @@
                         <th class="text-center">Name</th>
                         <th class="text-center" id = "hpcolumn">HP</th>
                         <th class="text-center">Initiate</th>
-                        <th class="text-center">Delete</th>
+                        <th class="text-center" id = "deletecolumn">Delete</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -75,12 +75,17 @@
                         var row = "<tr id='row_" + record.id + "'>" +
                         "<td>" + record.nickname + "</td>";
 
-                        if (window.isOwner == 1) {
+                        if (window.isOwner == 1 || window.isMod == 1) {
                             row += "<td><input class='hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>";
+                            
                         }
 
-                        row += "<td class='init'>" + record.initiateroll + "</td>" +
-                        "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>" +
+                        row += "<td class='init'>" + record.initiateroll + "</td>" ;
+
+                        if (window.isOwner == 1 || window.isMod == 1){
+                        row += "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>";
+                        }
+
                         "</tr>";
                         $("#character-table tbody").append(row);
                     });

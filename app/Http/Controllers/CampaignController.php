@@ -159,28 +159,83 @@ public function sendInvitation(Request $request)
     return response()->json(['message' => 'User invited.']);
 }
 
-public function checkInvitations()
-{
-    $user = Auth::user();
-    $invitations = $user->receivedInvitations()->with('campaign')->get();
+    public function checkInvitations()
+    {
+        $user = Auth::user();
+        $invitations = $user->receivedInvitations()->with('campaign')->get();
 
-    return response()->json(['invitations' => $invitations]);
-}
-
-public function respondInvitation(Request $request, $id)
-{
-    $invitation = Invitation::findOrFail($id);
-    $userId = Auth::id();
-
-    if ($request->action === 'join') {
-        UserCampaign::create([
-            'userId' => $userId,
-            'campaignId' => $invitation->campaignId,
-        ]);
+        return response()->json(['invitations' => $invitations]);
     }
 
-    $invitation->delete();
+    public function respondInvitation(Request $request, $id)
+    {
+        $invitation = Invitation::findOrFail($id);
+        $userId = Auth::id();
 
-    return response()->json(['message' => 'Invitation response recorded.']);
+        if ($request->action === 'join') {
+            UserCampaign::create([
+                'userId' => $userId,
+                'campaignId' => $invitation->campaignId,
+            ]);
+        }
+
+        $invitation->delete();
+
+        return response()->json(['message' => 'Invitation response recorded.']);
+    }
+
+    public function getMembers($id)
+    {
+        $threshold = Carbon::now()->subMinutes(1); 
+        $members = UserCampaign::where('campaignId', $id)
+                                ->with('user')
+                                ->get()
+                                ->map(function ($member) use ($threshold) {
+                                    $member->is_online = $member->last_active >= $threshold;
+                                    return $member;
+                                });
+
+        return response()->json($members);
+    }
+
+        public function trackUser(Request $request, $id)
+        {
+            $userId = Auth::id();
+
+            UserCampaign::updateOrCreate(
+                ['userId' => $userId, 'campaignId' => $id],
+                ['last_active' => Carbon::now()]
+            );
+
+            return response()->json(['status' => 'success']);
+        }
+
+        public function promoteMember(Request $request, $campaignId, $userId)
+        {
+            $userCampaign = UserCampaign::where('campaignId', $campaignId)
+                                        ->where('userId', $userId)
+                                        ->first();
+    
+            if ($userCampaign) {
+                $userCampaign->isMod = 1;
+                $userCampaign->save();
+            }
+    
+            return response()->json(['status' => 'success']);
+        }
+    
+        public function demoteMember(Request $request, $campaignId, $userId)
+        {
+            $userCampaign = UserCampaign::where('campaignId', $campaignId)
+                                        ->where('userId', $userId)
+                                        ->first();
+    
+            if ($userCampaign) {
+                $userCampaign->isMod = 0;
+                $userCampaign->save();
+            }
+    
+            return response()->json(['status' => 'success']);
+        }
 }
-}
+
