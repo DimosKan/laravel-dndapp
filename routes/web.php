@@ -10,6 +10,7 @@ use App\Http\Controllers\RandomCityController;
 use App\Http\Controllers\CoordsManager;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\UserRolePermissionController;
+use App\Http\Controllers\SearchController;
 
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -31,6 +32,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/createnewcampaign', function(){
         return view ('newcampaignform');
     })->name('createnewcampaign');
+    Route::get('/searchbar',function(){
+        return view('searcher');
+    });
 
     Route::get('/campaign/{id}/characters', [CharacterController::class, 'getCharacters']);
     Route::delete('/user/campaigns/{id}', [CampaignController::class, 'delete'])->name('campaigns.delete');
@@ -51,6 +55,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/time/{id}', [TimeController::class, 'getTime'])->name('time.get');
     Route::get('/campaign/{id}/members', [CampaignController::class, 'getMembers']);
     Route::post('/campaign/{id}/track', [CampaignController::class, 'trackUser']);
+    Route::get('/sindex', [SearchController::class, 'index']);
+    Route::get('/search', [SearchController::class, 'search']);
+    Route::get('/details', [SearchController::class, 'details']);
 
 });
 

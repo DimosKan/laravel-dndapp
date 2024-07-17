@@ -7,6 +7,9 @@
             <li class="menu-item">
                 <a href="/professions" class="menu-link">Professions</a>
             </li>
+            <li class="menu-item">
+                <a href="/searchbar" class="menu-link">Search</a>
+            </li>
         </form>
         </ul>
     </div>

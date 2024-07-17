@@ -65,7 +65,6 @@
 <body>
     @include('navbar')
     @include('menu')
-    <!--@include ('searcher' )-->
     <div class="container-fluid">
         <div class="row">
             <div class="col-lg-3">
