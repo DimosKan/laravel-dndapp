@@ -1,23 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Campaign</title>
-    <link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
     <style>
         tr input {
             width: 50px !important;
         }
-        .table-fixed {
-            table-layout: fixed;
+        .table-responsive {
+            width:120%;
+            margin-left: 50px;
         }
-        .table-fixed th,
-        .table-fixed td {
-            width: 25%;
+        table {
+            width: 200%;
+            border-collapse: collapse;
+        }
+        th, td {
             padding: 10px;
             border: 1px solid #ccc;
             text-align: center;
+            white-space: nowrap;
+        }
+        
+        #characterForm{
+            padding-left: 100px!important;
+            width:150%;
         }
     </style>
 </head>
@@ -25,22 +28,22 @@
     <div class="container mt-3">
         <h1 class="text-center">Character Table</h1>
         <div class="table-responsive">
-            <table id="character-table" class="table table-bordered table-fixed">
+            <table id="character-table" class="table table-bordered">
                 <thead>
                     <tr>
                         <th class="text-center">Name</th>
-                        <th class="text-center" id = "hpcolumn">HP</th>
+                        <th class="text-center" id="hpcolumn">HP</th>
                         <th class="text-center">Initiate</th>
-                        <th class="text-center" id = "deletecolumn">Delete</th>
+                        <th class="text-center">Adjust HP</th>
+                        <th class="text-center" id="deletecolumn">Delete</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Data will be populated here by jQuery -->
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="container mt-3" id = "characterForm">
+    <div class="container mt-3" id="characterForm">
         <h5 class="text-center">Add Character</h5>
         <form id="add-character-form" class="row">
             @csrf
@@ -48,7 +51,7 @@
                 <label for="name">Name:</label>
                 <input type="text" name="name" id="name" class="form-control" required>
             </div>
-            <div  class="form-group col-md-4">
+            <div class="form-group col-md-4">
                 <label for="hp">HP:</label>
                 <input type="text" name="hp" id="hp" class="form-control" pattern="[0-9]+" title="Please enter numbers only" required>
             </div>
@@ -63,7 +66,6 @@
         </form>
     </div>
 
-
     <script>
         $(document).ready(function() {
             var campaignId = '{{ request()->route('id') }}';
@@ -73,20 +75,24 @@
                     $("#character-table tbody").empty();
                     $.each(data, function(index, record) {
                         var row = "<tr id='row_" + record.id + "'>" +
-                        "<td>" + record.nickname + "</td>";
+                            "<td>" + record.nickname + "</td>";
 
                         if (window.isOwner == 1 || window.isMod == 1) {
-                            row += "<td><input class='hp-input' type='number' data-id='" + record.id + "' value='" + record.hp + "'></td>";
-                            
+                            row += "<td class='hp-input' data-id='" + record.id + "'>" + record.hp + "</td>";
                         }
 
-                        row += "<td class='init'>" + record.initiateroll + "</td>" ;
+                        row += "<td class='init'>" + record.initiateroll + "</td>";
 
                         if (window.isOwner == 1 || window.isMod == 1){
-                        row += "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>";
+                            row += "<td class='adjustment-column'>" +
+                                "<input type='number' class='hp-adjust-input' value='0'>" +
+                                "<button class='hp-adjust-btn btn btn-success' data-id='" + record.id + "' data-action='add'>+</button>" +
+                                "<button class='hp-adjust-btn btn btn-warning' data-id='" + record.id + "' data-action='subtract'>-</button>" +
+                                "</td>";
+                            row += "<td><button class='delete-btn btn btn-danger' data-id='" + record.id + "'>-</button></td>";
                         }
 
-                        "</tr>";
+                        row += "</tr>";
                         $("#character-table tbody").append(row);
                     });
                 });
@@ -124,15 +130,30 @@
                 });
             });
 
-            $(document).on("change", ".hp-input", function() {
+            $(document).on("click", ".hp-adjust-btn", function() {
                 var recordId = $(this).data("id");
-                var newHP = $(this).val();
+                var action = $(this).data("action");
+                var inputField = $(this).closest("td").find(".hp-adjust-input");
+                var adjustmentValue = parseInt(inputField.val(), 10) || 0;
+
+                if (adjustmentValue === 0) {
+                    return; 
+                }
+
+                var currentHP = parseInt($("#row_" + recordId + " .hp-input").text(), 10);
+
+                if (action === 'add') {
+                    currentHP += adjustmentValue;
+                } else if (action === 'subtract') {
+                    currentHP -= adjustmentValue;
+                }
+
                 $.ajax({
                     url: "/campaign/" + campaignId + "/update-hp/" + recordId,
                     type: "PATCH",
                     data: {
                         _token: '{{ csrf_token() }}',
-                        hp: newHP
+                        hp: currentHP
                     },
                     success: function(response) {
                         refreshTable();
@@ -142,6 +163,7 @@
                         console.error("Error updating HP: " + error);
                     }
                 });
+                inputField.val(0);
             });
 
             $("#reset-table").dblclick(function() {
@@ -158,9 +180,9 @@
                     }
                 });
             });
+
             refreshTable();
             refreshGrid();
         });
     </script>
 </body>
-</html>

@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Battle helper</title>
+    @php
+    use App\Models\Campaign;
+    $campaignId = request()->route('id');
+    $campaign = Campaign::findOrFail($campaignId);
+    @endphp
+    <title>{{ $campaign->CampaignName }}</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=MedievalSharp">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -15,7 +20,7 @@
         $(document).ready(function() {
             const url = window.location.pathname;
             const campaignId = url.split('/').pop();
-            
+
             function fetchOwnerStatus(campaignId) {
                 $.ajax({
                     url: `/${campaignId}/isOwner`,
@@ -28,7 +33,7 @@
                     }
                 });
             }
-            
+
             function fetchModStatus(campaignId) {
                 $.ajax({
                     url: `/${campaignId}/isMod`,
@@ -42,25 +47,44 @@
                 });
             }
 
-            function hideElements(){
-
-                if (window.isMod == 0 && window.isOwner == 0){ 
-                $('#myTabContent').hide();
-                $('#nameGenerator-tab').hide();
-                $('#cityGenerator-tab').hide();
-                $('#myTab').hide();
-                $('#characterForm').hide();
-                $("#birthdaytime").prop("readonly", true);
-                $('#hpcolumn').hide();
-                $('#deletecolumn').hide();
+            function hideElements() {
+                if (window.isMod == 0 && window.isOwner == 0) { 
+                    $('#myTabContent').hide();
+                    $('#nameGenerator-tab').hide();
+                    $('#cityGenerator-tab').hide();
+                    $('#myTab').hide();
+                    $('#characterForm').hide();
+                    $("#birthdaytime").prop("readonly", true);
+                    $('#hpcolumn').hide();
+                    $('#deletecolumn').hide();
                 }
             }
             
             fetchOwnerStatus(campaignId);
             fetchModStatus(campaignId);
-            hideElements()
+            hideElements();
         });
     </script>
+    <style>
+        .container-fluid {
+            padding-right: 0;
+            padding-left: 0;
+        }
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        th, td {
+            white-space: nowrap;
+        }
+        h1{
+            color: #232323;
+        }
+    </style>
 </head>
 <body>
     @include('navbar')
@@ -92,18 +116,17 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-11" id="diceroller-container">
-                    @include('diceroller')
-                    @include('onlinelist')
+                <div class="col-lg-11" id="diceroller-onlinelist-container">
+                    <div id = 'diceroller'> @include('diceroller')</div>
+                    <div id = 'onlinelist'>@include('onlinelist')</div>
                 </div>
             </div>
-            <div>
+            <div class="col-lg-4">
                 @include('time')
                 @include('chargrid')
             </div>
-            <div class="col-lg-3">
+            <div class="col-lg-5">
                 @include('initiatetable')
-                
             </div>
         </div>
     </div>

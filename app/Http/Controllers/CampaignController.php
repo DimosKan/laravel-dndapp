@@ -237,5 +237,26 @@ public function sendInvitation(Request $request)
     
             return response()->json(['status' => 'success']);
         }
+
+        public function checkOwnership(Request $request, $campaignId, $userId)
+        {
+            $currentUserId = Auth::id();
+    
+            $isOwner = Campaign::where('id', $campaignId)
+                        ->where('owner_id', $currentUserId)
+                        ->exists();
+    
+            if ($isOwner && $currentUserId != $userId) {
+                return response()->json(['isOwner' => true]);
+            }
+    
+            return response()->json(['isOwner' => false]);
+        }
+
+        public function campaignName(Request $request){
+            $campaign = Campaign::findOrFail($campaignId);
+            return view('mainpage', ['campaign' => $campaign]);
+        }
+
 }
 

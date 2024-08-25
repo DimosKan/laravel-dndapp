@@ -12,42 +12,67 @@ class TimeController extends Controller
         $validatedData = $request->validate([
             'birthdaytime' => 'required|date_format:Y-m-d\TH:i',
         ]);
-        
         $dateTime = \DateTime::createFromFormat('Y-m-d\TH:i', $validatedData['birthdaytime']);
-        
         $campaignId = $id;
         $time = Time::where("campaign_id", $campaignId)->first();
-
+    
         if (!$time) {
             return response()->json(['error' => 'Time record not found'], 404);
         }
-
-        // Update the time record
+    
         $time->year = $dateTime->format('Y');
         $time->month = $dateTime->format('m');
         $time->day = $dateTime->format('d');
         $time->hour = $dateTime->format('H');
         $time->minute = $dateTime->format('i');
-        // $time->second = $dateTime->format('s'); // Uncomment if seconds are needed
-
+    
+            $days = $dateTime->diff(new \DateTime('0000-01-01'))->days;
+            $isExtreme = false;
+    
+            if ($days % 3 == 0) {
+                $isExtreme = rand(1, 100) <= 25;
+            }
+            $time->weather = $isExtreme ? 'EXTREME' : 'NORMAL';
+            info($time->weather);
+    
         $time->save();
-
-        // Return a success message
-        return response()->json(['message' => 'Time updated successfully'], 200);
+    
+        return response()->json([
+            'message' => 'Time updated successfully',
+            'weather' => $time->weather
+        ], 200);
     }
-
+    
     public function getTime($id)
     {
         $time = Time::where("campaign_id", $id)->first();
-
+    
         if (!$time) {
             return response()->json(['error' => 'Time record not found'], 404);
         }
-
-        // Format time according to datetime-local format
+    
         $formattedTime = sprintf('%04d-%02d-%02dT%02d:%02d', $time->year, $time->month, $time->day, $time->hour, $time->minute);
+    
+        if (!$time->weather) {
+            $date = \DateTime::createFromFormat('Y-m-d\TH:i', $formattedTime);
+            $days = $date->diff(new \DateTime('0000-01-01'))->days;
+    
+            $isExtreme = false;
+    
+            if ($days % 4 == 0) {
+                $isExtreme = rand(1, 100) <= 25;
+            }
+    
+            $time->weather = $isExtreme ? 'EXTREME' : 'NORMAL';
 
-        // Return formatted time
-        return response()->json(['time' => $formattedTime], 200);
+            $time->save();
+        }
+    
+        return response()->json([
+            'time' => $formattedTime,
+            'weather' => $time->weather
+        ], 200);
     }
+    
+
 }

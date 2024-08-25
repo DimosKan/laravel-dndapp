@@ -25,10 +25,16 @@ class IsOwnerOrMod
         $isOwner = Campaign::where('id', $campaignId)
                            ->where('owner_id', $userId)
                            ->exists();
+                           //info($isOwner);
+                           info($campaignId);
+                           info($userId);
         $isMod = UserCampaign::where('campaignId', $campaignId)
                              ->where('userId', $userId)
                              ->where('isMod', 1)
                              ->exists();
+                             //info($isMod);
+                             info($campaignId);
+                             info($userId);
         if ($isOwner || $isMod) {
             return $next($request);
         }

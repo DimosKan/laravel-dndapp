@@ -6,92 +6,104 @@
 </div>
 
 <script>
-    $(document).ready(function() {
-        const url = window.location.pathname;
-        const campaignId = url.split('/').pop();
+   $(document).ready(function() {
+    const url = window.location.pathname;
+    const campaignId = url.split('/').pop();
 
-        function fetchMembers() {
-            $.ajax({
-                url: `/campaign/${campaignId}/members`,
-                method: 'GET',
-                success: function(response) {
-                    const membersList = $('#members-list');
-                    membersList.empty();
+    function fetchMembers() {
+        $.ajax({
+            url: `/campaign/${campaignId}/members`,
+            method: 'GET',
+            success: function(response) {
+                const membersList = $('#members-list');
+                membersList.empty();
 
-                    response.forEach(member => {
-                        const onlineClass = member.is_online ? 'text-success' : '';
-                        let buttonHtml = '';
+                response.forEach(member => {
+                    const onlineClass = member.is_online ? 'text-success' : '';
 
-                        if (window.isOwner) {
-                            const action = member.isMod ? 'Demote' : 'Promote';
-                            const btnClass = member.isMod ? 'btn-danger' : 'btn-success';
-                            const route = member.isMod ? 'demote' : 'promote';
+                    $.ajax({
+                        url: `/campaign/${campaignId}/checkOwnership/${member.userId}`,
+                        method: 'GET',
+                        success: function(ownershipResponse) {
+                            let buttonHtml = '';
 
-                            buttonHtml = `
-                                <button class="btn ${btnClass} btn-sm promote-btn" data-user-id="${member.userId}" data-action="${route}">
-                                    ${action}
-                                </button>
+                            if (ownershipResponse.isOwner) {
+                                const action = member.isMod ? 'Demote' : 'Promote';
+                                const btnClass = member.isMod ? 'btn-danger' : 'btn-success';
+                                const route = member.isMod ? 'demote' : 'promote';
+
+                                buttonHtml = `
+                                    <button class="btn ${btnClass} btn-sm promote-btn" data-user-id="${member.userId}" data-action="${route}">
+                                        ${action}
+                                    </button>
+                                `;
+                            }
+
+                            const listItem = `
+                                <li class="list-group-item ${onlineClass}">
+                                    ${member.user.name} ${buttonHtml}
+                                </li>
                             `;
+                            membersList.append(listItem);
+
+                            $('.promote-btn').on('dblclick', function() {
+                                const userId = $(this).data('user-id');
+                                const action = $(this).data('action');
+                                promoteDemoteMember(userId, action);
+                                membersList.empty();
+                            });
+                        },
+                        error: function(error) {
+                            console.error('Error checking ownership:', error);
                         }
-
-                        const listItem = `
-                            <li class="list-group-item ${onlineClass}">
-                                ${buttonHtml} ${member.user.name}
-                            </li>
-                        `;
-                        membersList.append(listItem);
                     });
+                });
+            },
+            error: function(error) {
+                console.error('Error fetching members:', error);
+            }
+        });
+    }
 
-                    // Attach event listeners to buttons
-                    $('.promote-btn').on('dblclick', function() {
-                        const userId = $(this).data('user-id');
-                        const action = $(this).data('action');
-                        promoteDemoteMember(userId, action);
-                    });
-                },
-                error: function(error) {
-                    console.error('Error fetching members:', error);
-                }
-            });
-        }
+    function promoteDemoteMember(userId, action) {
+        id = campaignId;
+        $.ajax({
+            url: `/campaign/${id}/${action}/${userId}`,
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                fetchMembers();
+            },
+            error: function(error) {
+                console.error(`Error performing ${action}:`, error);
+            }
+        });
+        membersList.empty();
+    }
 
-        function promoteDemoteMember(userId, action) {
-            $.ajax({
-                url: `/campaign/${campaignId}/${action}/${userId}`,
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function(response) {
-                    fetchMembers();
-                },
-                error: function(error) {
-                    console.error(`Error performing ${action}:`, error);
-                }
-            });
-        }
+    function trackUser() {
+        $.ajax({
+            url: `/campaign/${campaignId}/track`,
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+            },
+            error: function(error) {
+                console.error('Error tracking user:', error);
+            }
+        });
+    }
 
-        function trackUser() {
-            $.ajax({
-                url: `/campaign/${campaignId}/track`,
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function(response) {
-                },
-                error: function(error) {
-                    console.error('Error tracking user:', error);
-                }
-            });
-        }
+    trackUser();
+    fetchMembers();
 
+    setInterval(() => {
         trackUser();
         fetchMembers();
-
-        setInterval(() => {
-            trackUser();
-            fetchMembers();
-        }, 60000);
-    });
+    }, 60000);
+});
 </script>

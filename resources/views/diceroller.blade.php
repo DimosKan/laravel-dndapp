@@ -39,6 +39,10 @@
         .remove-field {
             flex: 0 0 auto;
         }
+
+        .diceroller-container{
+            background-color: #FFFFFF;
+        }
     </style>
     <!-- Bootstrap JS -->
 

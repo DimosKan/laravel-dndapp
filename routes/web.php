@@ -35,7 +35,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/searchbar',function(){
         return view('searcher');
     });
-
     Route::get('/campaign/{id}/characters', [CharacterController::class, 'getCharacters']);
     Route::delete('/user/campaigns/{id}', [CampaignController::class, 'delete'])->name('campaigns.delete');
     Route::delete('/user/campaigns/leave/{id}', [CampaignController::class, 'leaveCampaign'])->name('campaigns.leave');
@@ -50,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/roll', [DiceRollerController::class, 'roll'])->name('rollDice');
     Route::get('/coords/{id}', [CoordsManager::class, 'get'])->name('get-coords');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/campaign/{campaignId}/checkOwnership/{userId}', [CampaignController::class, 'checkOwnership']);
     Route::get("/{id}/isOwner", [Authcontroller::class, "isOwner"])->name("isOwner");
     Route::get("/{id}/isMod", [Authcontroller::class, "isMod"])->name("isMod");
     Route::get('/time/{id}', [TimeController::class, 'getTime'])->name('time.get');
@@ -70,8 +70,8 @@ Route::middleware(['auth:sanctum', 'IsOwnerOrMod'])->group(function () {
     Route::patch('/coords/{id}/update-coords/{pawnId}', [CoordsManager::class, 'update'])->name('update-coords');
     Route::post('/generate-name/{id}', [RandomNamesController::class, 'generate'])->name('generate-name');
     Route::post('/generate-city/{id}', [RandomCityController::class, 'generate'])->name('generate-city');
-    Route::post('/campaign/{campaignId}/promote/{userId}', [CampaignController::class, 'promoteMember']);
-    Route::post('/campaign/{campaignId}/demote/{userId}', [CampaignController::class, 'demoteMember']);
+    Route::post('/campaign/{id}/promote/{userId}', [CampaignController::class, 'promoteMember']);
+    Route::post('/campaign/{id}/demote/{userId}', [CampaignController::class, 'demoteMember']);
 });
 
 
