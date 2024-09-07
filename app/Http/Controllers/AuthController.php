@@ -65,26 +65,24 @@ class AuthController extends Controller
     }
     public function isOwner(Request $request){
         $userId = Auth::id();
-        $campaignId = $request->route('id');
+        $campaignId = $request->route('campaignId');
 
         $count = Campaign::where('id', $campaignId)
         ->where('owner_id', $userId)
         ->count();
-
-        // App::bind('isOwner',function() use ($count){
-        //     return $count;
-        // });
-        return $count;
+        return $count;   
     }
 
     public function isMod(Request $request){
 
         $userId = Auth::id();
-        $campaignId = $request->route('id');
+        $campaignId = $request->route('campaignId');
     
         $userCampaign = UserCampaign::where('campaignId', $campaignId)
                                     ->where('userId', $userId)
                                     ->first(['isMod']);
+
+              info($userCampaign);                     
     
         if (!$userCampaign) {
             throw new \Exception("User is not associated with this campaign or campaign does not exist.");

@@ -25,8 +25,7 @@ class RandomNamesController extends Controller
             'temperature' => 0.8,
             'top_p' => 1,
             'n' => 1,
-        ]);   
-        info($response);     
+        ]);      
         if ($response->successful()) {
             $responseData = $response->json();
             $name = $responseData['choices'][0]['message']['content'];

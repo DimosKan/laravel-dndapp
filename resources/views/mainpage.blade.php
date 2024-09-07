@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @php
     use App\Models\Campaign;
-    $campaignId = request()->route('id');
+    $campaignId = request()->route('campaignId');
     $campaign = Campaign::findOrFail($campaignId);
     @endphp
     <title>{{ $campaign->CampaignName }}</title>
@@ -17,53 +17,52 @@
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script>
-        $(document).ready(function() {
-            const url = window.location.pathname;
-            const campaignId = url.split('/').pop();
+$(document).ready(async function() {
+    const url = window.location.pathname;
+    const campaignId = url.split('/').pop();
 
-            function fetchOwnerStatus(campaignId) {
-                $.ajax({
-                    url: `/${campaignId}/isOwner`,
-                    type: 'GET',
-                    success: function(response) {
-                        window.isOwner = (response == 1);
-                    },
-                    error: function(xhr) {
-                        console.error('Error checking ownership:', xhr);
-                    }
-                });
-            }
-
-            function fetchModStatus(campaignId) {
-                $.ajax({
-                    url: `/${campaignId}/isMod`,
-                    type: 'GET',
-                    success: function(response) {
-                        window.isMod = (response == 1);
-                    },
-                    error: function(xhr) {
-                        console.error('Error checking moderator status:', xhr);
-                    }
-                });
-            }
-
-            function hideElements() {
-                if (window.isMod == 0 && window.isOwner == 0) { 
-                    $('#myTabContent').hide();
-                    $('#nameGenerator-tab').hide();
-                    $('#cityGenerator-tab').hide();
-                    $('#myTab').hide();
-                    $('#characterForm').hide();
-                    $("#birthdaytime").prop("readonly", true);
-                    $('#hpcolumn').hide();
-                    $('#deletecolumn').hide();
-                }
-            }
-            
-            fetchOwnerStatus(campaignId);
-            fetchModStatus(campaignId);
-            hideElements();
+    function fetchOwnerStatus(campaignId) {
+        return $.ajax({
+            url: `/${campaignId}/isOwner`,
+            type: 'GET'
+        }).then(response => {
+            console.log('response isOwner ' + response);
+            window.isOwner = (response == 1);
+        }).catch(xhr => {
+            console.error('Error checking ownership:', xhr);
         });
+    }
+
+    function fetchModStatus(campaignId) {
+        return $.ajax({
+            url: `/${campaignId}/isMod`,
+            type: 'GET'
+        }).then(response => {
+            console.log('response isMod ' + response);
+            window.isMod = (response == 1);
+        }).catch(xhr => {
+            console.error('Error checking moderator status:', xhr);
+        });
+    }
+
+    function hideElements() {
+        $('#myTabContent').hide();
+        $('#nameGenerator-tab').hide();
+        $('#cityGenerator-tab').hide();
+        $('#myTab').hide();
+        $('#characterForm').hide();
+        $("#birthdaytime").prop("readonly", true);
+        $('#hpcolumn').hide();
+        $('#deletecolumn').hide();
+        $('#hpadjuster').hide();
+    }
+
+    await Promise.all([fetchOwnerStatus(campaignId), fetchModStatus(campaignId)]);
+
+    if (window.isMod == 0 && window.isOwner == 0) { 
+        hideElements();
+    }
+});
     </script>
     <style>
         .container-fluid {
@@ -84,6 +83,9 @@
         h1{
             color: #232323;
         }
+        .tab-content {
+            margin-top: 15px;
+        }
     </style>
 </head>
 <body>
@@ -91,6 +93,7 @@
     @include('menu')
     <div class="container-fluid">
         <div class="row">
+            <!-- First Column: AI Name Generator and City Generator -->
             <div class="col-lg-3">
                 <ul class="nav nav-tabs" id="myTab" role="tablist">
                     <li class="nav-item">
@@ -103,29 +106,33 @@
                 <div class="tab-content" id="myTabContent">
                     <div class="tab-pane fade show active" id="nameGenerator" role="tabpanel" aria-labelledby="nameGenerator-tab">
                         <div class="row">
-                            <div class="col-lg-11">
+                            <div class="col-lg-12">
                                 @include('ainamegenerator')
                             </div>
                         </div>
                     </div>
                     <div class="tab-pane fade" id="cityGenerator" role="tabpanel" aria-labelledby="cityGenerator-tab">
                         <div class="row">
-                            <div class="col-lg-11">
+                            <div class="col-lg-12">
                                 @include('aicitygenerator')
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-11" id="diceroller-onlinelist-container">
-                    <div id = 'diceroller'> @include('diceroller')</div>
-                    <div id = 'onlinelist'>@include('onlinelist')</div>
+                <div id='diceroller-onlinelist-container'>
+                    <div id='diceroller'>@include('diceroller')</div>
+                    <div id='onlinelist'>@include('onlinelist')</div>
                 </div>
             </div>
-            <div class="col-lg-4">
+
+            <!-- Second Column: Time and Character Grid -->
+            <div class="col-lg-6">
                 @include('time')
                 @include('chargrid')
             </div>
-            <div class="col-lg-5">
+
+            <!-- Third Column: Initiative Table -->
+            <div class="col-lg-3">
                 @include('initiatetable')
             </div>
         </div>

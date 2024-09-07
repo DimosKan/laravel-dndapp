@@ -90,7 +90,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
     <script>
-        $(document).ready(function() {
             let selectedCampaignId = null;
 
             function displayMessage(type, message, containerId) {
@@ -107,11 +106,11 @@
 
             function fetchCampaigns() {
                 $.ajax({
-                    url: "{{ route('campaigns.show') }}",
+                    url: "/campaigns/show",
                     method: 'GET',
                     success: function(response) {
                         $('#campaignsTable tbody').empty();
-                        $.each(response.campaigns, function(index, campaign) {
+                        $.each(response.campaign, function(index, campaign) {
                             $('#campaignsTable tbody').append(`
                                 <tr data-campaign-id="${campaign.id}">
                                     <td>${campaign.CampaignName}</td>
@@ -156,7 +155,7 @@
                 }
 
                 $.ajax({
-                    url: '{{ route('invitations.send') }}',
+                    url: '/invitations/send',
                     method: 'POST',
                     data: {
                         _token: '{{ csrf_token() }}',
@@ -174,12 +173,16 @@
 
             function fetchInvitationsReceived() {
                 $.ajax({
-                    url: '{{ route('invitations.check') }}',
+                    url: '/invitations/check',
                     method: 'GET',
                     success: function(response) {
                         $('#invitationsReceived tbody').empty();
                         $.each(response.invitations, function(index, invitation) {
-                            const message = `User ${invitation.senderId} invited you to join ${invitation.campaignName} at ${invitation.createdAt}`;
+                           const dateInvited = invitation.created_at
+                           const date = dateInvited.split('T')[0];
+                           const time = dateInvited.split('T')[1].split('.')[0];
+                            console.log(invitation)
+                            const message = `User ${invitation.campaign.CampaignOwner} invited you to join ${invitation.campaign.CampaignName} at ${date} and ${time}`;
                             const action = '<button class="btn btn-success" onclick="respondInvitation(' + invitation.id + ', \'join\')">Join</button> <button class="btn btn-danger" onclick="respondInvitation(' + invitation.id + ', \'delete\')">Delete</button>';
                             $('#invitationsReceived tbody').append(`
                                 <tr>
@@ -198,14 +201,14 @@
 
             fetchInvitationsReceived();
             setInterval(fetchInvitationsReceived, 5000);
-        });
 
         function deleteCampaign(campaignId) {
             $.ajax({
-                url: `/campaigns/${campaignId}`,
+                url: `/campaign/${campaignId}`,
                 method: 'DELETE',
                 data: { _token: '{{ csrf_token() }}' },
                 success: function(response) {
+                    $('#invitationsReceived tbody').empty();
                     fetchCampaigns();
                     displayMessage('success', 'Campaign deleted successfully.', 'messageContainer');
                 },
@@ -218,10 +221,11 @@
 
         function deleteUserCampaign(campaignId) {
             $.ajax({
-                url: `/user/campaigns/leave/${campaignId}`,
+                url: `/user/campaign/leave/${campaignId}`,
                 method: 'DELETE',
                 data: { _token: '{{ csrf_token() }}' },
                 success: function(response) {
+                    $('#invitationsReceived tbody').empty();
                     fetchCampaigns();
                     displayMessage('success', 'Left campaign successfully.', 'messageContainer');
                 },
@@ -239,6 +243,8 @@
                 data: { action: action, _token: '{{ csrf_token() }}' },
                 success: function(response) {
                     fetchInvitationsReceived();
+                    $('#invitationsReceived tbody').empty();
+                    fetchCampaigns();
                     displayMessage('success', 'Invitation response recorded.', 'messageContainerInvitations');
                 },
                 error: function(xhr, status, error) {

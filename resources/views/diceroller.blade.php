@@ -52,7 +52,7 @@
                 event.preventDefault();
                 var formData = $(this).serialize();
                 $.ajax({
-                    url: '{{ route('rollDice') }}',
+                    url: '/roll',
                     type: 'POST',
                     data: formData,
                     success: function(response) {

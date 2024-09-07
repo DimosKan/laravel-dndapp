@@ -19,6 +19,8 @@ Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('regi
 Route::post('/register', [AuthController::class, 'register']);
 
 Route::middleware('auth:sanctum')->group(function () {
+
+    //MENU
     Route::get('/', function(){
         return redirect()->route('mysessionlist');
     }
@@ -35,47 +37,68 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/searchbar',function(){
         return view('searcher');
     });
-    Route::get('/campaign/{id}/characters', [CharacterController::class, 'getCharacters']);
-    Route::delete('/user/campaigns/{id}', [CampaignController::class, 'delete'])->name('campaigns.delete');
-    Route::delete('/user/campaigns/leave/{id}', [CampaignController::class, 'leaveCampaign'])->name('campaigns.leave');
-    Route::get('/campaign/{id}', [CampaignController::class, 'sessionLoader'])->name('campaign.show');
-    Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
-    Route::post('/invitations/respond/{id}', [CampaignController::class, 'respondInvitation'])->name('invitations.respond');
-    Route::post('/invitations/send', [CampaignController::class, 'sendInvitation'])->name('invitations.send');
-    Route::get('/invitations/check', [CampaignController::class, 'checkInvitations'])->name('invitations.check');
-    Route::get('/campaigns', [CampaignController::class, 'show'])->name('campaigns.show');
-    Route::post('/add-campaign', [CampaignController::class, 'create'])->name('addCampaign');
-    Route::get('/time', [TimeController::class, 'get'])->name('time.get');
-    Route::post('/roll', [DiceRollerController::class, 'roll'])->name('rollDice');
-    Route::get('/coords/{id}', [CoordsManager::class, 'get'])->name('get-coords');
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/campaign/{campaignId}/checkOwnership/{userId}', [CampaignController::class, 'checkOwnership']);
-    Route::get("/{id}/isOwner", [Authcontroller::class, "isOwner"])->name("isOwner");
-    Route::get("/{id}/isMod", [Authcontroller::class, "isMod"])->name("isMod");
-    Route::get('/time/{id}', [TimeController::class, 'getTime'])->name('time.get');
-    Route::get('/campaign/{id}/members', [CampaignController::class, 'getMembers']);
-    Route::post('/campaign/{id}/track', [CampaignController::class, 'trackUser']);
+
+    //CAMPAIGN CONTROLS
+    Route::get('/campaign/{campaignId}/characters', [CharacterController::class, 'getCharacters']);
+    Route::delete('/user/campaign/{campaignId}', [CampaignController::class, 'delete']);
+    Route::delete('/user/campaign/leave/{campaignId}', [CampaignController::class, 'leaveCampaign']);
+    Route::get('/campaign/{campaignId}', [CampaignController::class, 'sessionLoader']);
+    Route::get('/campaigns/show', [CampaignController::class, 'show']);
+    Route::post('/campaign/create', [CampaignController::class, 'create']);
+
+    //INVITATION SYSTEM
+    Route::post('/invitations/respond/{invitationid}', [CampaignController::class, 'respondInvitation']);
+    Route::post('/invitations/send', [CampaignController::class, 'sendInvitation']);
+    Route::get('/invitations/check', [CampaignController::class, 'checkInvitations']);
+
+    //TIME
+    Route::get('/time/{campaignId}/get', [TimeController::class, 'getTime']);
+
+    //ROLL
+    Route::post('/roll', [DiceRollerController::class, 'roll']);
+
+    //PAWN COORDS GETTER
+    Route::get('/coords/{campaignId}', [CoordsManager::class, 'get']);
+
+    //ONLINE LIST
+    Route::get('/campaign/{campaignId}/members', [CampaignController::class, 'getMembers']);
+    Route::post('/campaign/{campaignId}/track', [CampaignController::class, 'trackUser']);
+
+    //SEARCHER API
     Route::get('/sindex', [SearchController::class, 'index']);
     Route::get('/search', [SearchController::class, 'search']);
     Route::get('/details', [SearchController::class, 'details']);
 
+    //AUTH CHECK
+    Route::get('/campaign/{campaignId}/checkOwnership/{userId}', [CampaignController::class, 'checkOwnership']);
+    Route::get("/{campaignId}/isOwner", [Authcontroller::class, "isOwner"]);
+    Route::get("/{campaignId}/isMod", [Authcontroller::class, "isMod"]);
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
+//ROUTES THAT REQUIRES PERMISSIONS
 Route::middleware(['auth:sanctum', 'IsOwnerOrMod'])->group(function () {
-    Route::post('/time/{id}', [TimeController::class, 'update'])->name('time.update');
-    Route::post('/campaign/{id}/add-character', [CharacterController::class, 'addCharacter'])->name('addCharacter');
-    Route::delete('/campaign/{id}/remove-character/{characterId}', [CharacterController::class, 'removeCharacter'])->name('removeCharacter');
-    Route::delete('/campaign/{id}/reset-table', [CharacterController::class, 'resetTable'])->name('resetTable');
-    Route::patch('/campaign/{id}/update-hp/{characterId}', [CharacterController::class, 'updateHP'])->name('updateHP');
-    Route::patch('/coords/{id}/update-coords/{pawnId}', [CoordsManager::class, 'update'])->name('update-coords');
-    Route::post('/generate-name/{id}', [RandomNamesController::class, 'generate'])->name('generate-name');
-    Route::post('/generate-city/{id}', [RandomCityController::class, 'generate'])->name('generate-city');
-    Route::post('/campaign/{id}/promote/{userId}', [CampaignController::class, 'promoteMember']);
-    Route::post('/campaign/{id}/demote/{userId}', [CampaignController::class, 'demoteMember']);
+    //UPDATE TIME
+    Route::post('/time/{campaignId}/update', [TimeController::class, 'update']);
+
+    //GRID OPTIONS (ADD, REMOVE, RESET TABLE AND UPDATE HP/COORDS)
+    Route::post('/campaign/{campaignId}/add-character', [CharacterController::class, 'addCharacter']);
+    Route::delete('/campaign/{campaignId}/remove-character/{characterId}', [CharacterController::class, 'removeCharacter']);
+    Route::delete('/campaign/{campaignId}/reset-table', [CharacterController::class, 'resetTable']);
+    Route::patch('/campaign/{campaignId}/update-hp/{characterId}', [CharacterController::class, 'updateHP']);
+    Route::patch('/coords/{campaignId}/update-coords/{pawnId}', [CoordsManager::class, 'update']);
+
+    //GPT CALLS
+    Route::post('/generate-name/{campaignId}', [RandomNamesController::class, 'generate']);
+    Route::post('/generate-city/{campaignId}', [RandomCityController::class, 'generate']);
+
+    //PROMOTE/DEMOTE CAMPAIGN MEMBERS
+    Route::post('/campaign/{campaignId}/promote/{userId}', [CampaignController::class, 'promoteMember']);
+    Route::post('/campaign/{campaignId}/demote/{userId}', [CampaignController::class, 'demoteMember']);
 });
 
 
-
+//OBSOLETE
 Route::group(['middleware' => ['role:super-admin|admin']], function() {
 
     Route::resource('permissions', App\Http\Controllers\PermissionController::class);
@@ -89,6 +112,7 @@ Route::group(['middleware' => ['role:super-admin|admin']], function() {
 
 });
 
+//OBSOLETE
 Route::get('/admin-panel', function () {
     $roles = \Spatie\Permission\Models\Role::all();
     $permissions = \Spatie\Permission\Models\Permission::all();

@@ -41,7 +41,7 @@
         $(document).ready(function() {
             $('#cityform').submit(function(event) {
                 event.preventDefault();
-                var campaignId = '{{ request()->route('id') }}';
+                var campaignId = '{{ request()->route('campaignId') }}';
                 var type = $('#type').val();
                 var location = $('#location').val();
                 

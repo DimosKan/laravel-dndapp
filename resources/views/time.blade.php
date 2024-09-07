@@ -1,8 +1,8 @@
 <div>
     @php
-        $campaignId = request()->route('id');
+        $campaignId = request()->route('campaignId');
     @endphp
-    <form action="{{ route('time.update', ['id' => $campaignId]) }}" method="POST" id="time-form">
+    <form action="/time/$campaignId/update" method="POST" id="time-form">
         @csrf 
         <label for="birthdaytime" style="color:white;">World Time</label>
         <input type="datetime-local" id="birthdaytime" name="birthdaytime" value="">
@@ -13,7 +13,7 @@
     var campaignId = '{{ $campaignId }}';
 
     $.ajax({
-        url: `/time/${campaignId}`,
+        url: `/time/${campaignId}/get`,
         type: 'GET',
         success: function(response) {
             $('#birthdaytime').val(response.time);
@@ -28,11 +28,10 @@
     $('#birthdaytime').change(function() {
         var formData = $('#time-form').serialize();
         $.ajax({
-            url: `/time/${campaignId}`,
+            url: `/time/${campaignId}/update`,
             type: 'POST',
             data: formData,
             success: function(response) {
-                // Update the weather label based on the response
                 updateWeatherLabel(response.weather);
             },
             error: function(xhr, status, error) {

@@ -30,7 +30,7 @@
                             </div>
                         @endif
 
-                        <form method="POST" action="{{ route('addCampaign') }}">
+                        <form method="POST" action="/campaign/create">
                             @csrf
                             <div class="form-group">
                                 <label for="campaign_name">Campaign Name:</label>

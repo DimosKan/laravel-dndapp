@@ -8,7 +8,9 @@
   border: 2px solid gray;
   display: grid;
   margin-top:20px;
-  width: fit-content;}
+  width: fit-content;
+  z-index: 1000!important;
+}
   
 .grid .cell{
   align-items: center;
@@ -32,6 +34,7 @@
   padding: 1rem;
   width: fit-content;
   display:none;
+  z-index: 1000!important;
 } 
   
 .character{
@@ -61,7 +64,7 @@
 
 <script>
     
-var campaignId = '{{ request()->route('id') }}';
+var campaignId = '{{ request()->route('campaignId') }}';
 
 let gridSize = 10;
 

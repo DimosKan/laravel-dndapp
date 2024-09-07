@@ -34,7 +34,7 @@
                         <th class="text-center">Name</th>
                         <th class="text-center" id="hpcolumn">HP</th>
                         <th class="text-center">Initiate</th>
-                        <th class="text-center">Adjust HP</th>
+                        <th class="text-center" id ="hpadjuster">Adjust HP</th>
                         <th class="text-center" id="deletecolumn">Delete</th>
                     </tr>
                 </thead>
@@ -68,7 +68,7 @@
 
     <script>
         $(document).ready(function() {
-            var campaignId = '{{ request()->route('id') }}';
+            var campaignId = '{{ request()->route('campaignId') }}';
 
             function refreshTable() {
                 $.get("/campaign/" + campaignId + "/characters", function(data) {

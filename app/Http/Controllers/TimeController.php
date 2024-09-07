@@ -7,13 +7,12 @@ use App\Models\Time;
 
 class TimeController extends Controller
 {
-    public function update(Request $request, $id)
+    public function update(Request $request, $campaignId)
     {
         $validatedData = $request->validate([
             'birthdaytime' => 'required|date_format:Y-m-d\TH:i',
         ]);
         $dateTime = \DateTime::createFromFormat('Y-m-d\TH:i', $validatedData['birthdaytime']);
-        $campaignId = $id;
         $time = Time::where("campaign_id", $campaignId)->first();
     
         if (!$time) {
@@ -33,7 +32,6 @@ class TimeController extends Controller
                 $isExtreme = rand(1, 100) <= 25;
             }
             $time->weather = $isExtreme ? 'EXTREME' : 'NORMAL';
-            info($time->weather);
     
         $time->save();
     

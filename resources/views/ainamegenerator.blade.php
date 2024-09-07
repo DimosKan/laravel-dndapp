@@ -38,7 +38,7 @@
     <script>
         $(document).ready(function() {
             $('#nameForm').submit(function(event) {
-                var campaignId = '{{ request()->route('id') }}';
+                var campaignId = '{{ request()->route('campaignId') }}';
                 event.preventDefault();
                 
                 var race = $('#race').val();

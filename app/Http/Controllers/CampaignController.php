@@ -48,7 +48,7 @@ class CampaignController extends Controller
     
 
 public function sessionLoader(Request $request){
-    $campaignId = request()->route('id');
+    $campaignId = request()->route('campaignId');
     $userId = Auth::id();
     $userCampaigns = UserCampaign::where('userId',$userId)->where('campaignId' , $campaignId)->get();
     if (!$userCampaigns){
@@ -59,21 +59,22 @@ public function sessionLoader(Request $request){
 
 public function show()
 {
-        $userId = Auth::id();
+    $userId = Auth::id();
+    $userCampaigns = UserCampaign::where('userId', $userId)->with('campaign')->get();
+    $campaigns = [];
 
-        $userCampaigns = UserCampaign::where('userId', $userId)->with('campaign')->get();
-
-        $campaigns = [];
-        
-        foreach ($userCampaigns as $userCampaign) {
-            $campaign = $userCampaign->campaign;
+    foreach ($userCampaigns as $userCampaign) {
+        $campaign = $userCampaign->campaign;
+        if ($campaign) {  
             $campaigns[] = [
-                'id'=> $campaign->id,
+                'id' => $campaign->id,
                 'CampaignName' => $campaign->CampaignName,
                 'CampaignOwner' => $campaign->CampaignOwner,
             ];
         }
-        return response()->json(['campaigns' => $campaigns]);
+    }
+
+    return response()->json(['campaign' => $campaigns]);
 }
 
 public function delete($id)
@@ -105,13 +106,6 @@ public function leaveCampaign($id)
                 ->delete();
 
     return response()->json(['message' => 'You have left this campaign.']);
-}
-
-public function index()
-{
-    $user = Auth::user();
-    $campaigns = $user->campaigns()->with('owner')->get();
-    return view('campaigns', compact('campaigns'));
 }
 
 public function sendInvitation(Request $request)
