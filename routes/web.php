@@ -37,6 +37,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/searchbar',function(){
         return view('searcher');
     });
+    Route::get('/campaign',function(){
+        return view('searcher');
+    });
 
     //CAMPAIGN CONTROLS
     Route::get('/campaign/{campaignId}/characters', [CharacterController::class, 'getCharacters']);
@@ -96,26 +99,3 @@ Route::middleware(['auth:sanctum', 'IsOwnerOrMod'])->group(function () {
     Route::post('/campaign/{campaignId}/promote/{userId}', [CampaignController::class, 'promoteMember']);
     Route::post('/campaign/{campaignId}/demote/{userId}', [CampaignController::class, 'demoteMember']);
 });
-
-
-//OBSOLETE
-Route::group(['middleware' => ['role:super-admin|admin']], function() {
-
-    Route::resource('permissions', App\Http\Controllers\PermissionController::class);
-    Route::get('permissions/{permissionId}/delete', [App\Http\Controllers\PermissionController::class, 'destroy']);
-    Route::resource('roles', App\Http\Controllers\RoleController::class);
-    Route::get('roles/{roleId}/delete', [App\Http\Controllers\RoleController::class, 'destroy']);
-    Route::get('roles/{roleId}/give-permissions', [App\Http\Controllers\RoleController::class, 'addPermissionToRole']);
-    Route::put('roles/{roleId}/give-permissions', [App\Http\Controllers\RoleController::class, 'givePermissionToRole']);
-    Route::resource('users', App\Http\Controllers\UserController::class);
-    Route::get('users/{userId}/delete', [App\Http\Controllers\UserController::class, 'destroy']);
-
-});
-
-//OBSOLETE
-Route::get('/admin-panel', function () {
-    $roles = \Spatie\Permission\Models\Role::all();
-    $permissions = \Spatie\Permission\Models\Permission::all();
-    $users = \App\Models\User::with('roles')->get();
-    return view('admin-panel', compact('roles', 'permissions', 'users'));
-})->middleware(['auth']);

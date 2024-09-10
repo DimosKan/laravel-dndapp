@@ -81,9 +81,6 @@ class AuthController extends Controller
         $userCampaign = UserCampaign::where('campaignId', $campaignId)
                                     ->where('userId', $userId)
                                     ->first(['isMod']);
-
-              info($userCampaign);                     
-    
         if (!$userCampaign) {
             throw new \Exception("User is not associated with this campaign or campaign does not exist.");
         }

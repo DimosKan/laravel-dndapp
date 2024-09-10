@@ -48,7 +48,7 @@ class CampaignController extends Controller
     
 
 public function sessionLoader(Request $request){
-    $campaignId = request()->route('campaignId');
+    $campaignId = $request->route('campaignId');
     $userId = Auth::id();
     $userCampaigns = UserCampaign::where('userId',$userId)->where('campaignId' , $campaignId)->get();
     if (!$userCampaigns){
@@ -245,11 +245,6 @@ public function sendInvitation(Request $request)
             }
     
             return response()->json(['isOwner' => false]);
-        }
-
-        public function campaignName(Request $request){
-            $campaign = Campaign::findOrFail($campaignId);
-            return view('mainpage', ['campaign' => $campaign]);
         }
 
 }

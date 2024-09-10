@@ -22,9 +22,9 @@
     </style>
 </head>
 <body>
-    @include('navbar');
+
     <div class="container mt-5">
-        <div id="messageContainer"></div> <!-- Message container for displaying Bootstrap messages -->
+        <div id="messageContainer"></div>
 
         <div class="card mb-4">
             <div class="card-header">My Campaigns</div>
@@ -38,7 +38,6 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Campaigns will be loaded dynamically here -->
                     </tbody>
                 </table>
                 <button type="button" class="btn btn-primary" onclick="window.location='/createnewcampaign'">Create New Campaign</button>
@@ -46,7 +45,6 @@
         </div>
 
         <div class="row">
-            <!-- Invitation Form -->
             <div class="col-md-6">
                 <div class="card mb-4">
                     <div class="card-header">Send Invitation</div>
@@ -63,12 +61,11 @@
                 </div>
             </div>
 
-            <!-- Invitations Received Table -->
             <div class="col-md-6">
                 <div class="card mb-4">
                     <div class="card-header">Invitations Received</div>
                     <div class="card-body">
-                        <div id="messageContainerInvitations"></div> <!-- Message container for invitations -->
+                        <div id="messageContainerInvitations"></div>
                         <table id="invitationsReceived" class="table table-bordered">
                             <thead>
                                 <tr>
@@ -181,7 +178,6 @@
                            const dateInvited = invitation.created_at
                            const date = dateInvited.split('T')[0];
                            const time = dateInvited.split('T')[1].split('.')[0];
-                            console.log(invitation)
                             const message = `User ${invitation.campaign.CampaignOwner} invited you to join ${invitation.campaign.CampaignName} at ${date} and ${time}`;
                             const action = '<button class="btn btn-success" onclick="respondInvitation(' + invitation.id + ', \'join\')">Join</button> <button class="btn btn-danger" onclick="respondInvitation(' + invitation.id + ', \'delete\')">Delete</button>';
                             $('#invitationsReceived tbody').append(`

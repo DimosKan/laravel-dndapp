@@ -16,11 +16,27 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+    /* Loading screen style */
+    #loading-screen {
+        background-color: white; /* Background color for the loading screen */
+        position: fixed; /* Fixed position to cover the whole screen */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999; /* Ensure it is above other elements */
+        display: flex; /* Center the loading spinner */
+        justify-content: center;
+        align-items: center;
+    }
+
+
+    </style>
     <script>
 $(document).ready(async function() {
     const url = window.location.pathname;
     const campaignId = url.split('/').pop();
-
     function fetchOwnerStatus(campaignId) {
         return $.ajax({
             url: `/${campaignId}/isOwner`,
@@ -63,34 +79,19 @@ $(document).ready(async function() {
         hideElements();
     }
 });
-    </script>
-    <style>
-        .container-fluid {
-            padding-right: 0;
-            padding-left: 0;
-        }
-        .row {
-            margin-right: 0;
-            margin-left: 0;
-        }
-        .table-responsive {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        th, td {
-            white-space: nowrap;
-        }
-        h1{
-            color: #232323;
-        }
-        .tab-content {
-            margin-top: 15px;
-        }
-    </style>
+</script>
+
 </head>
 <body>
-    @include('navbar')
-    @include('menu')
+        <!-- Loading Screen -->
+        <div id="loading-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: white; z-index: 9999; display: flex; justify-content: center; align-items: center;">
+        <!-- You can use any loading spinner here -->
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+@include('navbar')
+@include('menu')
     <div class="container-fluid">
         <div class="row">
             <!-- First Column: AI Name Generator and City Generator -->
@@ -126,11 +127,10 @@ $(document).ready(async function() {
             </div>
 
             <!-- Second Column: Time and Character Grid -->
-            <div class="col-lg-6">
+            <div class="col-lg-4">
                 @include('time')
                 @include('chargrid')
             </div>
-
             <!-- Third Column: Initiative Table -->
             <div class="col-lg-3">
                 @include('initiatetable')

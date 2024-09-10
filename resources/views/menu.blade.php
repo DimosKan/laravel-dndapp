@@ -1,134 +1,97 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @php
-    use App\Models\Campaign;
-    $campaignId = request()->route('campaignId');
-    $campaign = Campaign::findOrFail($campaignId);
-    @endphp
-    <title>{{ $campaign->CampaignName }}</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=MedievalSharp">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <script>
-$(document).ready(async function() {
-    const url = window.location.pathname;
-    const campaignId = url.split('/').pop();
 
-    function fetchOwnerStatus(campaignId) {
-        return $.ajax({
-            url: /${campaignId}/isOwner,
-            type: 'GET'
-        }).then(response => {
-            console.log('response isOwner ' + response);
-            window.isOwner = (response == 1);
-        }).catch(xhr => {
-            console.error('Error checking ownership:', xhr);
-        });
-    }
-
-    function fetchModStatus(campaignId) {
-        return $.ajax({
-            url: /${campaignId}/isMod,
-            type: 'GET'
-        }).then(response => {
-            console.log('response isMod ' + response);
-            window.isMod = (response == 1);
-        }).catch(xhr => {
-            console.error('Error checking moderator status:', xhr);
-        });
-    }
-
-    function hideElements() {
-        $('#myTabContent').hide();
-        $('#nameGenerator-tab').hide();
-        $('#cityGenerator-tab').hide();
-        $('#myTab').hide();
-        $('#characterForm').hide();
-        $("#birthdaytime").prop("readonly", true);
-        $('#hpcolumn').hide();
-        $('#deletecolumn').hide();
-        $('#hpadjuster').hide();
-    }
-
-    await Promise.all([fetchOwnerStatus(campaignId), fetchModStatus(campaignId)]);
-
-    if (window.isMod == 0 && window.isOwner == 0) { 
-        hideElements();
-    }
-});
-
-    </script>
-    <style>
-        .container-fluid {
-            padding-right: 0;
-            padding-left: 0;
+    <head>    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script></head>
+    <div class="menu-container">
+        <ul class="menu-list">
+        <li class="menu-item">
+                <a id="campaignIndex" class="menu-link">Campaign</a>
+            </li>
+            <li class="menu-item">
+                <a href="/professions" class="menu-link">Professions</a>
+            </li>
+            <li class="menu-item">
+                <a href="/searchbar" class="menu-link">Search</a>
+            </li>
+        </form>
+        </ul>
+    </div>
+<style>
+        body {
+            /* background-color: #f9f9f9; */
+            font-family: "MedievalSharp", sans-serif!important;
+            background-image: url("/background.jpg");
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            
         }
-        .row {
-            margin-right: 0;
-            margin-left: 0;
+
+        #diceroller, #onlinelist , #myTab, #cityGenerator-tab, #myTabContent, #character-table, #add-character-form{
+            background: rgba(255, 255, 255,  0.7) ; 
+            box-shadow: rgba(50, 50, 93, 0.25) 0px 30px 60px -12px inset, rgba(0, 0, 0, 0.3) 0px 18px 36px -18px inset;
+            border-radius: 10px
         }
-        .table-responsive {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
+        .grid{
+            background: rgba(255, 255, 255,  0.2) ;
         }
-        th, td {
-            white-space: nowrap;
+
+        .float{
+            position: fixed;
+            top: 10px;
+            right: 10px;
         }
-        h1{
-            color: #232323;
+
+        .menu-container {
+            max-width: 800px;
+            margin: auto;
+            padding-top: 50px;
+            margin-bottom: 20px;
+        }
+
+        .menu-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu-item {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .menu-link {
+            text-decoration: none;
+            color: #333;
+            font-size: 20px;
+            transition: color 0.3s;
+            padding: 10px 20px;
+            background-color: #fff;
+            border: 2px solid #333;
+            border-radius: 5px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .menu-link:hover {
+            background-color: #4CAF50;
+            color: #fff;
+            border-color: #4CAF50;
         }
     </style>
-</head>
-<body>
-    @include('navbar')
-    @include('menu')
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-lg-3">
-                <ul class="nav nav-tabs" id="myTab" role="tablist">
-                    <li class="nav-item">
-                        <a class="nav-link active" id="nameGenerator-tab" data-toggle="tab" href="#nameGenerator" role="tab" aria-controls="nameGenerator" aria-selected="true">AI Name Generator</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="cityGenerator-tab" data-toggle="tab" href="#cityGenerator" role="tab" aria-controls="cityGenerator" aria-selected="false">AI City Generator</a>
-                    </li>
-                </ul>
-                <div class="tab-content" id="myTabContent">
-                    <div class="tab-pane fade show active" id="nameGenerator" role="tabpanel" aria-labelledby="nameGenerator-tab">
-                        <div class="row">
-                            <div class="col-lg-11">
-                                @include('ainamegenerator')
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="cityGenerator" role="tabpanel" aria-labelledby="cityGenerator-tab">
-                        <div class="row">
-                            <div class="col-lg-11">
-                                @include('aicitygenerator')
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-11" id="diceroller-onlinelist-container">
-                    <div id = 'diceroller'> @include('diceroller')</div>
-                    <div id = 'onlinelist'>@include('onlinelist')</div>
-                </div>
-            </div>
-            <div class="col-lg-9">
-                @include('time')
-                @include('chargrid')
-            </div>
-            <div class="col-lg-3">
-                @include('initiatetable')
-            </div>
-        </div>
-    </div>
-</body>
-</html>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParts = window.location.pathname.split('/');
+        const campaignId = urlParts.includes('campaign') ? urlParts[urlParts.indexOf('campaign') + 1] : null;
+
+        if (campaignId) {
+            localStorage.setItem('currentCampaignId', campaignId);
+        }
+
+        const storedCampaignId = localStorage.getItem('currentCampaignId');
+        const campaignLink = document.getElementById('campaignIndex');
+
+        if (storedCampaignId) {
+            campaignLink.href = `/campaign/${storedCampaignId}`;
+        } else {
+            campaignLink.href = '/mysessionlist';
+        }
+    });
+</script>
