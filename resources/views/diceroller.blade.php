@@ -57,7 +57,6 @@
                     data: formData,
                     success: function(response) {
                         $('#resultroll').text('Result: ' + response.result);
-                        console.log(response)
                     },
                     error: function(xhr, status, error) {
                         console.error('Error:', error);

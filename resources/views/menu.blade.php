@@ -11,6 +11,9 @@
             <li class="menu-item">
                 <a href="/searchbar" class="menu-link">Search</a>
             </li>
+            <li class="menu-item">
+                <a class="menu-link" id = 'eventMenuButton'>Events</a>
+            </li>
         </form>
         </ul>
     </div>
@@ -93,5 +96,13 @@
         } else {
             campaignLink.href = '/mysessionlist';
         }
+
+        const eventtableLink = document.getElementById('eventMenuButton');
+        if (storedCampaignId) {
+            eventtableLink.href = `/eventtable/${storedCampaignId}`;
+        } else {
+            eventtableLink.href = '/mysessionlist';
+        }
+
     });
 </script>

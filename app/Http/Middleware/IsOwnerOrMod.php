@@ -24,10 +24,12 @@ class IsOwnerOrMod
                              ->where('userId', $userId)
                              ->where('isMod', 1)
                              ->exists();
+
         if ($isOwner || $isMod) {
             return $next($request);
+        } else {
+            throw new \Exception("Not Authorized");
         }
 
-        throw new \Exception("Not Authorized");
     }
 }

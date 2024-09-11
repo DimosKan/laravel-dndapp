@@ -11,6 +11,7 @@ use App\Http\Controllers\CoordsManager;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\UserRolePermissionController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\EventController;
 
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -37,9 +38,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/searchbar',function(){
         return view('searcher');
     });
-    Route::get('/campaign',function(){
-        return view('searcher');
-    });
+
+
 
     //CAMPAIGN CONTROLS
     Route::get('/campaign/{campaignId}/characters', [CharacterController::class, 'getCharacters']);
@@ -98,4 +98,15 @@ Route::middleware(['auth:sanctum', 'IsOwnerOrMod'])->group(function () {
     //PROMOTE/DEMOTE CAMPAIGN MEMBERS
     Route::post('/campaign/{campaignId}/promote/{userId}', [CampaignController::class, 'promoteMember']);
     Route::post('/campaign/{campaignId}/demote/{userId}', [CampaignController::class, 'demoteMember']);
+
+    //EVENTS
+    Route::get('/campaign/{campaignId}/pickEvent', [EventController::class, 'getRandomEvent']);
+    Route::post('/campaign/{campaignId}/insertEvent',[EventController::class, 'insertEvent']);
+    Route::patch('/campaign/{campaignId}/updateEvent',[EventController::class, 'updateEvent']);
+    Route::delete('/campaign/{campaignId}/deleteEvent',[EventController::class, 'deleteEvent']);
+    Route::get('/campaign/{campaignId}/getEventTable',[EventController::class, 'getEventTable']);
+
+    Route::get('/eventtable/{campaignId}',function(){
+        return view('eventtable');
+    });
 });
