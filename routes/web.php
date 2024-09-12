@@ -19,7 +19,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum' , 'DecryptCampaignId'])->group(function () {
 
     //MENU
     Route::get('/', function(){
@@ -39,33 +39,33 @@ Route::middleware('auth:sanctum')->group(function () {
         return view('searcher');
     });
 
-
-
     //CAMPAIGN CONTROLS
     Route::get('/campaign/{campaignId}/characters', [CharacterController::class, 'getCharacters']);
     Route::delete('/user/campaign/{campaignId}', [CampaignController::class, 'delete']);
     Route::delete('/user/campaign/leave/{campaignId}', [CampaignController::class, 'leaveCampaign']);
     Route::get('/campaign/{campaignId}', [CampaignController::class, 'sessionLoader']);
-    Route::get('/campaigns/show', [CampaignController::class, 'show']);
-    Route::post('/campaign/create', [CampaignController::class, 'create']);
+    Route::get('/campaign/{campaignId}/checkOwnership/{userId}', [CampaignController::class, 'checkOwnership']);
+    Route::get("/{campaignId}/isOwner", [Authcontroller::class, "isOwner"]);
+    Route::get("/{campaignId}/isMod", [Authcontroller::class, "isMod"]);
+
+    //PAWN COORDS GETTER
+    Route::get('/coords/{campaignId}', [CoordsManager::class, 'get']);
+
+    //TIME
+    Route::get('/time/{campaignId}/get', [TimeController::class, 'getTime']);
+
+    //ONLINE LIST
+    Route::get('/campaign/{campaignId}/members', [CampaignController::class, 'getMembers']);
+    Route::post('/campaign/{campaignId}/track', [CampaignController::class, 'trackUser']);
+    
 
     //INVITATION SYSTEM
     Route::post('/invitations/respond/{invitationid}', [CampaignController::class, 'respondInvitation']);
     Route::post('/invitations/send', [CampaignController::class, 'sendInvitation']);
     Route::get('/invitations/check', [CampaignController::class, 'checkInvitations']);
 
-    //TIME
-    Route::get('/time/{campaignId}/get', [TimeController::class, 'getTime']);
-
     //ROLL
     Route::post('/roll', [DiceRollerController::class, 'roll']);
-
-    //PAWN COORDS GETTER
-    Route::get('/coords/{campaignId}', [CoordsManager::class, 'get']);
-
-    //ONLINE LIST
-    Route::get('/campaign/{campaignId}/members', [CampaignController::class, 'getMembers']);
-    Route::post('/campaign/{campaignId}/track', [CampaignController::class, 'trackUser']);
 
     //SEARCHER API
     Route::get('/sindex', [SearchController::class, 'index']);
@@ -73,14 +73,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/details', [SearchController::class, 'details']);
 
     //AUTH CHECK
-    Route::get('/campaign/{campaignId}/checkOwnership/{userId}', [CampaignController::class, 'checkOwnership']);
-    Route::get("/{campaignId}/isOwner", [Authcontroller::class, "isOwner"]);
-    Route::get("/{campaignId}/isMod", [Authcontroller::class, "isMod"]);
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/campaigns/show', [CampaignController::class, 'show']);
+    Route::post('/campaign/create', [CampaignController::class, 'create']);
 });
 
 //ROUTES THAT REQUIRES PERMISSIONS
-Route::middleware(['auth:sanctum', 'IsOwnerOrMod'])->group(function () {
+Route::middleware(['auth:sanctum', 'DecryptCampaignId','IsOwnerOrMod'])->group(function () {
     //UPDATE TIME
     Route::post('/time/{campaignId}/update', [TimeController::class, 'update']);
 

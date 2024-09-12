@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Invitation;
 use Illuminate\Support\Facades\Validator;
+use App\Helpers\Helper;
 
 class CampaignController extends Controller
 {
@@ -65,9 +66,10 @@ public function show()
 
     foreach ($userCampaigns as $userCampaign) {
         $campaign = $userCampaign->campaign;
+        $campaignId = Helper::cipher($campaign->id);
         if ($campaign) {  
             $campaigns[] = [
-                'id' => $campaign->id,
+                'id' => $campaignId,
                 'CampaignName' => $campaign->CampaignName,
                 'CampaignOwner' => $campaign->CampaignOwner,
             ];
