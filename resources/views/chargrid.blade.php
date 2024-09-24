@@ -63,8 +63,8 @@
 </style>
 
 <script>
-    
-var campaignId = '{{ request()->route('campaignId') }}';
+const url = window.location.pathname;
+const campaignId = url.split('/').pop();
 
 let gridSize = 10;
 

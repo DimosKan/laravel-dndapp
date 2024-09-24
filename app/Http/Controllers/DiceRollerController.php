@@ -7,12 +7,6 @@ use Illuminate\Support\Facades\Session;
 
 class DiceRollerController extends Controller
 {
-    public function index()
-    {
-        session(['result' => $totalResult]);
-        
-        return redirect()->route('mainpage');
-    }
 
     public function roll(Request $request)
 {
@@ -33,12 +27,7 @@ class DiceRollerController extends Controller
     
         $totalResult += $result;
     }
-
-    // Update session with necessary data
-    Session::put('result', $totalResult);
-    Session::put('dice_results', $results);
     
-    // Return JSON response with necessary data
     return response()->json([
         'result' => $totalResult,
     ]);

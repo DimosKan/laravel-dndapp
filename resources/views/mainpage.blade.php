@@ -4,15 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @php
-    //use App\Models\Campaign;
-    //use App\Helpers\Helper;
-
-    //$campaignId = request()->route('campaignId');
-    //info('encrypted '.$campaignId);
-    //$campaignId_deciphered = Helper::decipher($campaignId);
-    //info('decrypted '.$campaignId_deciphered);
-    //$campaign = Campaign::findOrFail($campaignId);
+    use App\Models\Campaign;
+    $campaignId = App::make('campaignId');
+    $campaign = Campaign::findOrFail($campaignId);
     @endphp
+    <title>{{ $campaign->CampaignName }}</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=MedievalSharp">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

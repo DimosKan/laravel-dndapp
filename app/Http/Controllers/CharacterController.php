@@ -8,19 +8,22 @@ use Illuminate\Support\Facades\Auth;
 
 class CharacterController extends Controller
 {
-    public function index($campaignId)
+    public function index()
     {
+        $campaignId = \App::make('campaignId');
         return view('mainpage', compact('campaignId'));
     }
 
-    public function getCharacters($campaignId)
+    public function getCharacters()
     {
+        $campaignId = \App::make('campaignId');
         $initiaterecords = Initiatechars::where('sessionid', $campaignId)->orderBy('initiateroll', 'desc')->get();
         return response()->json($initiaterecords);
     }
 
-    public function addCharacter(Request $request, $campaignId)
+    public function addCharacter(Request $request)
     {
+        $campaignId = \App::make('campaignId');
         $initchar = new Initiatechars;
         $initchar->sessionid = $campaignId;
         $initchar->nickname = $request->input('name');
@@ -32,22 +35,25 @@ class CharacterController extends Controller
         return response()->json($initchar);
     }
 
-    public function removeCharacter($campaignId, $characterId)
+    public function removeCharacter($characterId)
     {
+        $campaignId = \App::make('campaignId');
         $record = Initiatechars::where('sessionid', $campaignId)->findOrFail($characterId);
         $record->delete();
         return response()->json(['success' => true]);
     }
 
-    public function resetTable($campaignId)
+    public function resetTable()
     {
+        $campaignId = \App::make('campaignId');
         Initiatechars::where('sessionid', $campaignId)->delete();
         return response()->json(['success' => true]);
     }
 
-    public function updateHP(Request $request, $campaignId, $characterId)
+    public function updateHP(Request $request , $campaignIdCiphered , $characterId)
     {
-        $record = Initiatechars::where('sessionid', $campaignId)->findOrFail($characterId);
+        $campaignId = \App::make('campaignId');
+        $record = Initiatechars::where('sessionid', operator: $campaignId)->findOrFail($characterId);
         $record->hp = $request->input('hp');
         $record->save();
 

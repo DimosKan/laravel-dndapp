@@ -16,7 +16,7 @@ class CoordsManager extends Controller
     }
 
     public function get(Request $request){
-        $campaignId = request()->route('campaignId');
+        $campaignId = \App::make('campaignId');
         $initiaterecords = Initiatechars::where('sessionid', $campaignId)->orderBy('initiateroll','desc')->get();
         return response()->json($initiaterecords);
     }

@@ -64,7 +64,7 @@ class AuthController extends Controller
     }
     public function isOwner(Request $request){
         $userId = Auth::id();
-        $campaignId = $request->route('campaignId');
+        $campaignId = \App::make('campaignId');
 
         $count = Campaign::where('id', $campaignId)
         ->where('owner_id', $userId)
@@ -75,7 +75,7 @@ class AuthController extends Controller
     public function isMod(Request $request){
 
         $userId = Auth::id();
-        $campaignId = $request->route('campaignId');
+        $campaignId = \App::make('campaignId');
     
         $userCampaign = UserCampaign::where('campaignId', $campaignId)
                                     ->where('userId', $userId)

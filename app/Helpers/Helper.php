@@ -10,10 +10,16 @@ class Helper
         $key = config('services.ssl.password');
         $iv = config('services.ssl.iv'); 
         $cipher = 'AES-128-CBC';
-    
+
         $encryptedValue = openssl_encrypt($value, $cipher, $key, 0, $iv);
     
-        return $encryptedValue;
+        $urlSafeEncryptedValue = str_replace(
+            ['+', '/', '='],
+            ['-', '_', ''], 
+            base64_encode($encryptedValue)
+        );
+    
+        return $urlSafeEncryptedValue;
     }
     
     public static function decipher($value, $return_value = false)
@@ -22,14 +28,22 @@ class Helper
         $iv = config('services.ssl.iv');
         $cipher = 'AES-128-CBC';
     
-        $result = openssl_decrypt($value, $cipher, $key, 0, $iv);
-        info('result: ' . $result);
+        $regularBase64Value = str_replace(
+            ['-', '_'], 
+            ['+', '/'], 
+            $value
+        );
+    
+        $paddedValue = str_pad($regularBase64Value, strlen($regularBase64Value) % 4, '=', STR_PAD_RIGHT);
+    
+        $result = openssl_decrypt(base64_decode($paddedValue), $cipher, $key, 0, $iv);
+    
         if ($result === false && $return_value) {
             return $value;
         }
     
-
         return $result;
     }
+    
     
 }

@@ -7,8 +7,9 @@ use App\Models\Time;
 
 class TimeController extends Controller
 {
-    public function update(Request $request, $campaignId)
+    public function update(Request $request)
     {
+        $campaignId = \App::make('campaignId');
         $validatedData = $request->validate([
             'birthdaytime' => 'required|date_format:Y-m-d\TH:i',
         ]);
@@ -41,9 +42,10 @@ class TimeController extends Controller
         ], 200);
     }
     
-    public function getTime($id)
+    public function getTime()
     {
-        $time = Time::where("campaign_id", $id)->first();
+        $campaignId = \App::make('campaignId');
+        $time = Time::where("campaign_id", $campaignId)->first();
     
         if (!$time) {
             return response()->json(['error' => 'Time record not found'], 404);

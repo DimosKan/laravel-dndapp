@@ -15,8 +15,8 @@ class IsOwnerOrMod
     public function handle($request, Closure $next)
     {
         $userId = Auth::id();
-        $campaignId = $request->route('campaignId');
-
+        $campaignId = \App::make('campaignId');
+        
         $isOwner = Campaign::where('id', $campaignId)
                            ->where('owner_id', $userId)
                            ->exists();

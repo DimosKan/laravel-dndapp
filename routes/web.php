@@ -19,7 +19,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 
-Route::middleware(['auth:sanctum' , 'DecryptCampaignId'])->group(function () {
+Route::middleware(['auth:sanctum','DecryptCampaignId'])->group(function () {
 
     //MENU
     Route::get('/', function(){
@@ -80,7 +80,7 @@ Route::middleware(['auth:sanctum' , 'DecryptCampaignId'])->group(function () {
 });
 
 //ROUTES THAT REQUIRES PERMISSIONS
-Route::middleware(['auth:sanctum', 'DecryptCampaignId','IsOwnerOrMod'])->group(function () {
+Route::middleware(['auth:sanctum' , 'DecryptCampaignId' ,'IsOwnerOrMod'])->group(function () {
     //UPDATE TIME
     Route::post('/time/{campaignId}/update', [TimeController::class, 'update']);
 

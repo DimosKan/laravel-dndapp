@@ -66,9 +66,8 @@
     }
 
     function promoteDemoteMember(userId, action) {
-        id = campaignId;
         $.ajax({
-            url: `/campaign/${id}/${action}/${userId}`,
+            url: `/campaign/${campaignId}/${action}/${userId}`,
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

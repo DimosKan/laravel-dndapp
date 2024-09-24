@@ -7,7 +7,8 @@ use App\Models\CampaignEvent;
 
 class EventController extends Controller
 {
-    public function getRandomEvent($campaignId){
+    public function getRandomEvent(){
+        $campaignId = \App::make('campaignId');
         $event = CampaignEvent::where('campaignId', $campaignId)
         ->inRandomOrder() 
         ->value('EventDescription');
@@ -20,8 +21,9 @@ class EventController extends Controller
         return $event;
     }
 
-    public function insertEvent(Request $request, $campaignId)
+    public function insertEvent(Request $request)
     {
+        $campaignId = \App::make('campaignId');
         $validatedData = $request->validate([
             'EventDescription' => 'required|string|max:255',
             'IsHidden' => 'required|boolean'
@@ -40,9 +42,9 @@ class EventController extends Controller
     
     
 
-    public function updateEvent(Request $request, $campaignId)
+    public function updateEvent(Request $request)
     {
-        info($request);
+        $campaignId = \App::make('campaignId');
         $validatedData = $request->validate([
             'id' => 'required|exists:campaignEvents,id',
             'IsHidden' => 'required|boolean',
@@ -63,8 +65,9 @@ class EventController extends Controller
     }
 
 
-    public function deleteEvent(Request $request, $campaignId)
+    public function deleteEvent(Request $request)
     {
+        $campaignId = \App::make('campaignId');
         $validatedData = $request->validate([
             'id' => 'required|exists:campaignEvents,id', 
         ]);
@@ -82,8 +85,9 @@ class EventController extends Controller
         return response()->json(['message' => 'Event deleted successfully!'], 200);
     }
 
-    public function getEventTable($campaignId)
+    public function getEventTable()
     {
+        $campaignId = \App::make('campaignId');
         $events = CampaignEvent::where('campaignId', $campaignId)->get();
 
         if ($events->isEmpty()) {

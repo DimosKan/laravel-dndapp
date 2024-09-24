@@ -48,15 +48,20 @@ class CampaignController extends Controller
     }
     
 
-public function sessionLoader(Request $request){
-    $campaignId = $request->route('campaignId');
-    $userId = Auth::id();
-    $userCampaigns = UserCampaign::where('userId',$userId)->where('campaignId' , $campaignId)->get();
-    if (!$userCampaigns){
-        return response()->json(['message' => 'You are not part of this campaign.']);
+    public function sessionLoader(Request $request) {
+        $campaignId = \App::make('campaignId');
+        $userId = Auth::id();
+    
+        $userCampaign = UserCampaign::where('userId', $userId)
+            ->where('campaignId', $campaignId)
+            ->first();
+    
+        if ($userCampaign) {
+            return view('mainpage');
+        }
+    
+        return response()->json(['message' => 'You are not part of this campaign.'], 403);
     }
-    return view('mainpage');
-}
 
 public function show()
 {
@@ -79,10 +84,11 @@ public function show()
     return response()->json(['campaign' => $campaigns]);
 }
 
-public function delete($id)
+public function delete()
 {
+    $campaignId = \App::make('campaignId');
     $user = Auth::user();
-    $campaign = Campaign::findOrFail($id);
+    $campaign = Campaign::findOrFail($campaignId);
 
     if ($campaign->owner_id == $user->id) {
         UserCampaign::where('campaign_id', $campaign->id)->delete();
@@ -98,10 +104,12 @@ public function delete($id)
     }
 }
 
-public function leaveCampaign($id)
+public function leaveCampaign()
 {
+    $campaignId = \App::make('campaignId');
+    info($campaignId);
     $user = Auth::user();
-    $campaign = Campaign::findOrFail($id);
+    $campaign = Campaign::findOrFail($campaignId );
 
     UserCampaign::where('userId', $user->id)
                 ->where('campaignId', $campaign->id)
@@ -112,10 +120,13 @@ public function leaveCampaign($id)
 
 public function sendInvitation(Request $request)
 {
+
     $validator = Validator::make($request->all(), [
         'email' => 'required|email',
-        'campaignId' => 'required|exists:campaigns,id'
+        'campaignId'=> 'required'
     ]);
+
+    $campaignId = Helper::decipher($request->campaignId);
     if ($validator->fails()) {
         return response()->json(['error' => $validator->errors()->first()], 422);
     }
@@ -132,14 +143,14 @@ public function sendInvitation(Request $request)
         return response()->json(['error' => 'You cannot invite yourself.'], 422);
     }
 
-    $campaign = Campaign::find($request->campaignId);
+    $campaign = Campaign::find($campaignId);
     if ($campaign->owner_id != $sender->id) {
         return response()->json(['error' => 'You can only invite users to campaigns you own.'], 403);
     }
 
     $existingInvitation = Invitation::where('senderId', $sender->id)
     ->where('receiverId', $receiver->id)
-    ->where('campaignId', $campaign->id)
+    ->where('campaignId', $campaignId)
     ->first();
 
     if ($existingInvitation) {
@@ -149,7 +160,7 @@ public function sendInvitation(Request $request)
     $invitation = Invitation::create([
         'senderId' => $sender->id,
         'receiverId' => $receiver->id,
-        'campaignId' => $request->campaignId,
+        'campaignId' => $campaignId,
     ]);
 
     return response()->json(['message' => 'User invited.']);
@@ -163,9 +174,9 @@ public function sendInvitation(Request $request)
         return response()->json(['invitations' => $invitations]);
     }
 
-    public function respondInvitation(Request $request, $id)
+    public function respondInvitation(Request $request, $invitationId)
     {
-        $invitation = Invitation::findOrFail($id);
+        $invitation = Invitation::findOrFail($invitationId);
         $userId = Auth::id();
 
         if ($request->action === 'join') {
@@ -180,10 +191,11 @@ public function sendInvitation(Request $request)
         return response()->json(['message' => 'Invitation response recorded.']);
     }
 
-    public function getMembers($id)
+    public function getMembers()
     {
+        $campaignId = \App::make('campaignId');
         $threshold = Carbon::now()->subMinutes(1); 
-        $members = UserCampaign::where('campaignId', $id)
+        $members = UserCampaign::where('campaignId', $campaignId)
                                 ->with('user')
                                 ->get()
                                 ->map(function ($member) use ($threshold) {
@@ -194,20 +206,21 @@ public function sendInvitation(Request $request)
         return response()->json($members);
     }
 
-        public function trackUser(Request $request, $id)
+        public function trackUser(Request $request)
         {
             $userId = Auth::id();
-
+            $campaignId = \App::make('campaignId');
             UserCampaign::updateOrCreate(
-                ['userId' => $userId, 'campaignId' => $id],
+                ['userId' => $userId, 'campaignId' => $campaignId],
                 ['last_active' => Carbon::now()]
             );
 
             return response()->json(['status' => 'success']);
         }
 
-        public function promoteMember(Request $request, $campaignId, $userId)
+        public function promoteMember(Request $request, $campaignIdCiphered ,$userId)
         {
+            $campaignId = \App::make('campaignId');
             $userCampaign = UserCampaign::where('campaignId', $campaignId)
                                         ->where('userId', $userId)
                                         ->first();
@@ -220,8 +233,9 @@ public function sendInvitation(Request $request)
             return response()->json(['status' => 'success']);
         }
     
-        public function demoteMember(Request $request, $campaignId, $userId)
+        public function demoteMember(Request $request, $campaignIdCiphered, $userId)
         {
+            $campaignId = \App::make('campaignId');
             $userCampaign = UserCampaign::where('campaignId', $campaignId)
                                         ->where('userId', $userId)
                                         ->first();
@@ -234,10 +248,10 @@ public function sendInvitation(Request $request)
             return response()->json(['status' => 'success']);
         }
 
-        public function checkOwnership(Request $request, $campaignId, $userId)
+        public function checkOwnership(Request $request, $campaignIdCiphered, $userId)
         {
             $currentUserId = Auth::id();
-    
+            $campaignId = \App::make('campaignId');
             $isOwner = Campaign::where('id', $campaignId)
                         ->where('owner_id', $currentUserId)
                         ->exists();

@@ -1,6 +1,6 @@
 <div>
     @php
-        $campaignId = request()->route('campaignId');
+        $campaignId = App::make('campaignId');
     @endphp
     <form action="/time/$campaignId/update" method="POST" id="time-form">
         @csrf 
@@ -10,7 +10,8 @@
 </div>
 <script>
    $(document).ready(function() {
-    var campaignId = '{{ $campaignId }}';
+    const url = window.location.pathname;
+    const campaignId = url.split('/').pop();
 
     $.ajax({
         url: `/time/${campaignId}/get`,

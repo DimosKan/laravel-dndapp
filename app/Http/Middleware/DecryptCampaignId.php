@@ -18,17 +18,21 @@ class DecryptCampaignId
     {
         $campaignId = request()->route('campaignId');
 
-        info($campaignId.'   ' .$request->fullUrl());
+        //info($campaignId.'   ' .$request->fullUrl());
+        
         
         if($campaignId == 0){
             return $next($request);
         } else { 
             $decryptedCampaignId = Helper::decipher($campaignId);
-            $request->route()->setParameter('campaignId', $decryptedCampaignId);
+
+            \App::bind('campaignId', function () use ($decryptedCampaignId) {
+                return $decryptedCampaignId;
+            });
+
+
+            return $next($request);
             
         }
-
-
-        return $next($request);
     }
 }

@@ -68,8 +68,6 @@
 
     <script>
         $(document).ready(function() {
-            var campaignId = '{{ request()->route('campaignId') }}';
-
             function refreshTable() {
                 $.get("/campaign/" + campaignId + "/characters", function(data) {
                     $("#character-table tbody").empty();
@@ -139,7 +137,6 @@
                 if (adjustmentValue === 0) {
                     return; 
                 }
-
                 var currentHP = parseInt($("#row_" + recordId + " .hp-input").text(), 10);
 
                 if (action === 'add') {
@@ -147,7 +144,6 @@
                 } else if (action === 'subtract') {
                     currentHP -= adjustmentValue;
                 }
-
                 $.ajax({
                     url: "/campaign/" + campaignId + "/update-hp/" + recordId,
                     type: "PATCH",

@@ -108,13 +108,18 @@
                     success: function(response) {
                         $('#campaignsTable tbody').empty();
                         $.each(response.campaign, function(index, campaign) {
+                            //encodedCampaignId = `'${campaign.id}'`;
+                            let encodedCampaignId = encodeURIComponent(campaign.id)
+                            let encodedCampaignIdOnString = `'${encodedCampaignId}'`
+
+
                             $('#campaignsTable tbody').append(`
-                                <tr data-campaign-id="${campaign.id}">
+                                <tr data-campaign-id="${ encodedCampaignId }">
                                     <td>${campaign.CampaignName}</td>
                                     <td>${campaign.CampaignOwner}</td>
                                     <td>
-                                        <a class="btn btn-primary mb-3" href="/campaign/${campaign.id}">Join</a>
-                                        ${campaign.isOwner ? '<button class="btn btn-danger mb-3" onclick="deleteCampaign(' + campaign.id + ')">Delete Campaign</button>' : '<button class="btn btn-danger mb-3" ondblclick="deleteUserCampaign(' + campaign.id + ')">Leave Campaign</button>'}
+                                        <a class="btn btn-primary mb-3" href="/campaign/${ encodedCampaignId }">Join</a>
+                                        ${campaign.isOwner ? '<button class="btn btn-danger mb-3" onclick="deleteCampaign(' + encodedCampaignIdOnString + ')">Delete Campaign</button>' : '<button class="btn btn-danger mb-3" ondblclick="deleteUserCampaign(' +  encodedCampaignIdOnString  + ')">Leave Campaign</button>'}
                                     </td>
                                 </tr>
                             `);
@@ -199,6 +204,7 @@
             setInterval(fetchInvitationsReceived, 5000);
 
         function deleteCampaign(campaignId) {
+            campaignId = campaignId + "";
             $.ajax({
                 url: `/campaign/${campaignId}`,
                 method: 'DELETE',
@@ -216,21 +222,22 @@
         }
 
         function deleteUserCampaign(campaignId) {
-            $.ajax({
-                url: `/user/campaign/leave/${campaignId}`,
-                method: 'DELETE',
-                data: { _token: '{{ csrf_token() }}' },
-                success: function(response) {
-                    $('#invitationsReceived tbody').empty();
-                    fetchCampaigns();
-                    displayMessage('success', 'Left campaign successfully.', 'messageContainer');
-                },
-                error: function(xhr, status, error) {
-                    displayMessage('danger', 'Failed to leave campaign.', 'messageContainer');
-                    console.error(error);
-                }
-            });
+    $.ajax({
+        url: `/user/campaign/leave/${campaignId}`,
+        method: 'DELETE',
+        data: { _token: '{{ csrf_token() }}' },
+        success: function(response) {
+            $('#invitationsReceived tbody').empty();
+            fetchCampaigns();
+            displayMessage('success', 'Left campaign successfully.', 'messageContainer');
+        },
+        error: function(xhr, status, error) {
+            displayMessage('danger', 'Failed to leave campaign.', 'messageContainer');
+            console.error(error);
         }
+    });
+}
+
 
         function respondInvitation(invitationId, action) {
             $.ajax({
