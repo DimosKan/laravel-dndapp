@@ -45,8 +45,13 @@
                             <button type="submit" class="btn btn-primary" id="submitBtn">Submit</button>
                         </div>
                     </form>
+                    
                 </div>
             </div>
+            <div class="mt-4">
+                    <h4>Uploaded Images</h4>
+                    <div id="imageGallery" class="row"></div>
+                </div>
         </div>
     </div>
 </div>
@@ -88,6 +93,35 @@
             document.getElementById('message').innerHTML = `<div class="alert alert-danger">An error occurred: ${error}</div>`;
         });
     });
+
+    function fetchAndDisplayImages(campaignId) {
+    fetch(`/images/${campaignId}`)
+        .then(response => response.json())
+        .then(images => {
+            console.log(images)
+            const gallery = document.getElementById('imageGallery');
+            gallery.innerHTML = ''; 
+
+            images.forEach(image => {
+                const imgElement = document.createElement('div');
+                imgElement.className = 'col-md-3';
+                
+                imgElement.innerHTML = `
+                    <div class="card mb-3">
+                        <img src="/${image.storagelocation}" class="card-img-top" alt="${image.alias}">
+                        <div class="card-body text-center">
+                            <p class="card-text">${image.alias}</p>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(imgElement);
+            });
+        })
+        .catch(error => {
+            console.error('Error fetching images:', error);
+        });
+}
+fetchAndDisplayImages(campaignId);
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

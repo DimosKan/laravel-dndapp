@@ -24,7 +24,7 @@ Route::post('/register', [AuthController::class, 'register']);
 
 
 Route::middleware(['auth:sanctum','DecryptCampaignId'])->group(function () {
-
+    Route::get('/images/{campaignId}', [ImageUploadController::class, 'getImagesByCampaignId']);
     //MENU
     Route::get('/', function(){
         return redirect()->route('mysessionlist');

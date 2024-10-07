@@ -43,5 +43,13 @@ class ImageUploadController extends Controller
         return response()->json(['success' => true, 'message' => 'Image uploaded successfully!']);
     }
     
+    public function getImagesByCampaignId($campaignId)
+{
+    $campaignId = \App::make('campaignId');
+    $images = ImageUpload::where('campaignId', $campaignId )->get(['storagelocation', 'alias']);
+
+    return response()->json($images);
+}
+
 
 }
