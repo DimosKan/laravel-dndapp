@@ -107,7 +107,6 @@ public function delete()
 public function leaveCampaign()
 {
     $campaignId = \App::make('campaignId');
-    info($campaignId);
     $user = Auth::user();
     $campaign = Campaign::findOrFail($campaignId );
 

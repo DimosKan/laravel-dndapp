@@ -35,8 +35,9 @@ class CharacterController extends Controller
         return response()->json($initchar);
     }
 
-    public function removeCharacter($characterId)
+    public function removeCharacter($slug , $characterId)
     {
+        
         $campaignId = \App::make('campaignId');
         $record = Initiatechars::where('sessionid', $campaignId)->findOrFail($characterId);
         $record->delete();

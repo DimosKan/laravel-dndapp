@@ -14,6 +14,9 @@
             <li class="menu-item">
                 <a class="menu-link" id = 'eventMenuButton'>Events</a>
             </li>
+            <li class="menu-item">
+                <a class="menu-link" id = 'imagesMenuButton'>Image Manager</a>
+            </li>
         </form>
         </ul>
     </div>
@@ -102,6 +105,13 @@
             eventtableLink.href = `/eventtable/${storedCampaignId}`;
         } else {
             eventtableLink.href = '/mysessionlist';
+        }
+
+        const imageUploadFormLink = document.getElementById('imagesMenuButton');
+        if (storedCampaignId) {
+            imageUploadFormLink.href = `/image/${storedCampaignId}/uploadform`;
+        } else {
+            imageUploadFormLink.href = '/mysessionlist';
         }
 
     });

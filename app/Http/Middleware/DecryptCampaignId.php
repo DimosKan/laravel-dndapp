@@ -17,9 +17,6 @@ class DecryptCampaignId
     public function handle(Request $request, Closure $next): Response
     {
         $campaignId = request()->route('campaignId');
-
-        //info($campaignId.'   ' .$request->fullUrl());
-        
         
         if($campaignId == 0){
             return $next($request);

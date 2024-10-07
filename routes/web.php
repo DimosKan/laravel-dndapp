@@ -12,12 +12,16 @@ use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\UserRolePermissionController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\ImageUploadController;
 
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
+
+
+
 
 Route::middleware(['auth:sanctum','DecryptCampaignId'])->group(function () {
 
@@ -77,10 +81,16 @@ Route::middleware(['auth:sanctum','DecryptCampaignId'])->group(function () {
 
     Route::get('/campaigns/show', [CampaignController::class, 'show']);
     Route::post('/campaign/create', [CampaignController::class, 'create']);
+
 });
 
 //ROUTES THAT REQUIRES PERMISSIONS
 Route::middleware(['auth:sanctum' , 'DecryptCampaignId' ,'IsOwnerOrMod'])->group(function () {
+
+    //UPLOAD IMAGE CONTROLLERS
+    Route::get('/image/{campaignId}/uploadform',[ImageUploadController::class,'uploadform']);
+    Route::post('/image/{campaignId}/uploadImage',[ImageUploadController::class,'uploadImage'])->name('store.image');
+
     //UPDATE TIME
     Route::post('/time/{campaignId}/update', [TimeController::class, 'update']);
 
