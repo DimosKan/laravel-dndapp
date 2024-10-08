@@ -36,7 +36,7 @@ class ImageUploadController extends Controller
         ImageUpload::create([
             'image' => $imageName,
             'campaignId' => $campaignId,
-            'storagelocation' => 'storage/images/' . $imageName,
+            'storagelocation' => '/images/' . $imageName,
             'alias' => $originalFilename,
         ]);
     

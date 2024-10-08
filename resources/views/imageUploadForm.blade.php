@@ -98,7 +98,7 @@
     fetch(`/images/${campaignId}`)
         .then(response => response.json())
         .then(images => {
-            console.log(images)
+            console.log(images);
             const gallery = document.getElementById('imageGallery');
             gallery.innerHTML = ''; 
 
@@ -106,9 +106,12 @@
                 const imgElement = document.createElement('div');
                 imgElement.className = 'col-md-3';
                 
+                // Dynamically build the image URL using JS, assuming image.storagelocation contains the correct path
+                const imageUrl = `/storage/${image.storagelocation}`;
+
                 imgElement.innerHTML = `
                     <div class="card mb-3">
-                        <img src="/${image.storagelocation}" class="card-img-top" alt="${image.alias}">
+                        <img src="${imageUrl}" class="card-img-top" alt="${image.alias}">
                         <div class="card-body text-center">
                             <p class="card-text">${image.alias}</p>
                         </div>
@@ -121,6 +124,7 @@
             console.error('Error fetching images:', error);
         });
 }
+
 fetchAndDisplayImages(campaignId);
 </script>
 
