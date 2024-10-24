@@ -109,6 +109,9 @@
                 <div id = "eventPicker">
                 @include ('eventPicker')
                 </div>
+                <div id = "imagepicker">
+                @include ('imageCarousel')
+                </div>
             </div>
             <!-- Third Column: Initiative Table -->
             <div class="col-lg-3">
