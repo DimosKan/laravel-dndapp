@@ -71,5 +71,6 @@ class Kernel extends HttpKernel
         'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
         'IsOwnerOrMod'=> \App\Http\Middleware\IsOwnerOrMod::class,
         'DecryptCampaignId' => \App\Http\Middleware\DecryptCampaignId::class,
+        'IsCampaignMember' => \App\Http\Middleware\IsCampaignMember::class,
     ];
 }

@@ -18,7 +18,7 @@ class EventController extends Controller
             return $event;
         }
     
-        return $event;
+        return response()->json(['event'=>$event]);
     }
 
     public function insertEvent(Request $request)

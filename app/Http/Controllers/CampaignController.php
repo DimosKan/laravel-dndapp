@@ -13,9 +13,16 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Invitation;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\Helper;
+use Illuminate\Support\Facades\Crypt;
 
 class CampaignController extends Controller
 {
+    public function getCampaignTitle($campaignIdCiphered){
+        $decryptedCampaignId = Helper::decipher($campaignIdCiphered);
+        $campaign = Campaign::findOrFail($decryptedCampaignId );
+        return $campaign->CampaignName;
+    }
+
     public function create(Request $request)
     {
         try {

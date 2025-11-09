@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Initiatechars;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Campaign;
 
 class CharacterController extends Controller
 {
@@ -59,5 +60,37 @@ class CharacterController extends Controller
         $record->save();
 
         return response()->json(['success' => true]);
+    }
+
+
+    public function updateRoundCounter(Request $request){
+        $request->validate([
+            'newIndex' => 'nullable|integer',
+            'newRound' => 'nullable|integer'
+        ]);
+        try {
+            \DB::transaction(function () use ($request) {
+                $campaignId = \App::make('campaignId');
+                Campaign::where('id', $campaignId)->update([
+                    'inittableindex' => $request->input('newIndex'),
+                    'inittableround' => $request->input('newRound'),
+                ]);
+            });
+            return response()->json(['success' => true]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Failed to update campaign data.'], 500);
+        }
+    }
+
+    public function getRoundCounter(){
+        $campaignId = \App::make('campaignId');
+
+        $initTableIndex = Campaign::where('id', $campaignId)->value('inittableindex');
+        $initTableRound = Campaign::where('id', $campaignId)->value('inittableround');
+        
+        return response()->json([
+            'inittableindex' => $initTableIndex,
+            'inittableround' => $initTableRound
+        ]);
     }
 }

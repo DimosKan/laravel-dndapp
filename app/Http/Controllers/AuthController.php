@@ -62,7 +62,7 @@ class AuthController extends Controller
 
         return redirect('/login');
     }
-    public function isOwner(Request $request){
+    public function isOwner(){
         $userId = Auth::id();
         $campaignId = \App::make('campaignId');
 
@@ -72,7 +72,7 @@ class AuthController extends Controller
         return $count;   
     }
 
-    public function isMod(Request $request){
+    public function isMod(){
 
         $userId = Auth::id();
         $campaignId = \App::make('campaignId');

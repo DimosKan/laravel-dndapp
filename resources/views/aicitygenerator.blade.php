@@ -1,4 +1,6 @@
  <div class="container mt-5">
+    @vite(['resources/css/aiGeneratorStyle.css'])
+    @vite(['resources/js/aiGeneratorFunctions.js'])
         <h1 class="mb-4">City desc Generator</h1>
         <form id="cityform">
             @csrf
@@ -20,51 +22,14 @@
                 <select class="form-control" name="location" id="location">
                     <option value="coastal">coastal</option>
                     <option value="desert">desert</option>
+                    <option value="forest">forest</option>
+                    <option value="valley">valley</option>
+                    <option value="swamp">swamp</option>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary">Generate Name</button>
         </form>
-        <div id="resultcity" class="alert alert-info mt-3" role="alert"></div>
+        <div id="resultCityGenerator" class="alert alert-info mt-3 justify-content-center align-items-center" role="alert"></div>
     </div>
-
-    <style>
-        #resultcity {
-            padding: 10px;
-            margin-top: 20px;
-            background-color: #DFF0D8; 
-            border: 1px solid #3C763D;
-            border-radius: 5px;
-        }
-    </style>
-    
-    <script>
-        $(document).ready(function() {
-            $('#cityform').submit(function(event) {
-                event.preventDefault();
-                var campaignId = '{{ request()->route('campaignId') }}';
-                var type = $('#type').val();
-                var location = $('#location').val();
-                
-                $('#resultcity').html('<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>');
-
-                $.ajax({
-                    url: '/generate-city/' + campaignId,
-                    type: 'POST',
-                    data: {
-                        type: type,
-                        location: location,
-                        _token: $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(response) {
-                        $('#resultcity').html(response.name);
-                    },
-                    error: function(xhr, status, error) {
-                        $('#resultcity').html('<div class="alert alert-danger" role="alert">Error: Failed to generate name</div>');
-                        console.error('Error:', error);
-                    }
-                });
-            });
-        });
-    </script>
 </body>
 </html>

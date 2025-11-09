@@ -16,19 +16,20 @@ class SearchController extends Controller
     $query = $request->get('query');
     $type = $request->get('type');
     
-    // Determine the API URL based on the type
     if ($type == 'class') {
         $url = 'https://www.dnd5eapi.co/api/features';
     } elseif ($type == 'monster') {
         $url = 'https://www.dnd5eapi.co/api/monsters';
+    } elseif ($type == 'equipment') {
+        $url = 'https://www.dnd5eapi.co/api/equipment';
+    } elseif ($type == 'magic-items') {
+        $url = 'https://www.dnd5eapi.co/api/magic-items';
     } else {
         $url = 'https://www.dnd5eapi.co/api/spells';
     }
 
     $response = Http::get($url);
     $results = collect($response->json()['results']);
-
-    // If the query is a space, return all results
     if (trim($query) === '') {
         $results = $results->values();
     } else {

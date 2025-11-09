@@ -1,0 +1,60 @@
+
+
+{
+	"charname" : "Malakas",
+	"class": "barbarian",
+	"playername": "Dimos",
+	"race": "Elf",
+    "bg": "acolyte",
+	"alignment": "LG",
+	"experiencepoints": 1000,
+	"inspiration": true,
+	"profbonus": 5,
+	"ability": {
+		"str": 5,
+		"dex": 6,
+		"con": 1,
+		"wis": 5,
+		"int": 6,
+		"cha": 7
+			},
+    "savingthrows": [0,2],
+	"skills": [0,3,6,8],
+	"ac": 44,
+	"speed": 30,
+	"hpmaximum": 10,
+	"currenthitpoints": 5,
+	"temporaryhp": 100,
+	"personality": "malakas",
+	"ideals": "lel",
+	"bonds": "lol",
+	"flaws": "yes",
+	"featuresandtraits": "string",
+	"moneybalance": {
+		"pp": 0,
+		"gp": 0,
+		"ep": 0,
+		"sp": 0,
+		"cp": 0
+	},
+	"equipment":"string",
+	"proficienciesnlanguages": "string",
+	"deathsaves":{
+		"suc": 0,
+		"fail":0
+	},
+	"totalhd": "string",
+	"remaininghd": "string",
+	"attacksnspellcasting":{
+		"name1": "string",
+		"atkbonus1":"string",
+		"damagetype1":"string",
+		"name2": "string",
+		"atkbonus2":"string",
+		"damagetype2":"string",
+		"name3": "string",
+		"atkbonus3":"string",
+		"damagetype3":"string",
+		"attackworkspacenotes": "string"
+	}
+}

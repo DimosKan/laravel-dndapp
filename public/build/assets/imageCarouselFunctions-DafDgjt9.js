@@ -1,0 +1,8 @@
+import{$ as a}from"./jquery-Da2SryCc.js";import{a as c,c as o}from"./lib-BE4mZHGu.js";c(`/image/${o}/gridBg`,"GET").then(e=>{e.gridBg&&(a(".grid").css({"background-image":`url('/storage/${e.gridBg}')`,"background-size":"cover","background-position":"center","background-repeat":"no-repeat"}),a(".grid").css("background-image",`url('${e.gridBg}')`))});a("#clearBackgroundButton").dblclick(()=>{a(".grid").css({"background-image":"url('')","background-size":"cover","background-position":"center","background-repeat":"no-repeat"}),c(`/image/${o}/changeGridBackground`,"POST",{storagelocation:null})});function u(e){c(`/images/${e}`,"GET").then(s=>{const t=a("#imageGallery");t.empty(),s.forEach((r,n)=>{const g=n===0?"active":"",d=`/storage/${r.storagelocation}`,i=a("<div>",{class:`carousel-item ${g}`}),l=a(`
+                <div class="card mb-3" data-image="${r.storagelocation}">
+                    <img src="${d}" class="card-img-top pictureElement" alt="${r.alias}" data-url="${r.storagelocation}">
+                    <div class="card-body text-center">
+                        <p class="card-text">${r.alias}</p>
+                    </div>
+                </div>
+            `);i.append(l),t.append(i)})})}a("#imageGallery").on("dblclick",".pictureElement",function(){let e=a(this).data("url");console.log(e),a(".grid").css({"background-image":`url('/storage/${e}')`,"background-size":"cover","background-position":"center","background-repeat":"no-repeat"}),c(`/image/${o}/changeGridBackground`,"POST",{storagelocation:e}).then(()=>{a(".card").removeClass("selected"),a(this).closest(".card").addClass("selected")})});u(o);

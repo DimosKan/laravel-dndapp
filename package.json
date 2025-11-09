@@ -8,9 +8,11 @@
     "devDependencies": {
         "axios": "^1.7.2",
         "laravel-vite-plugin": "^1.0.0",
+        "sass": "^1.83.1",
         "vite": "^5.0.0"
     },
     "dependencies": {
-        "jquery": "^3.7.1"
+        "jquery": "^3.7.1",
+        "sortablejs": "^1.15.6"
     }
 }

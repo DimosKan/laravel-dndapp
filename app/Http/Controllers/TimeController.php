@@ -11,11 +11,10 @@ class TimeController extends Controller
     {
         $campaignId = \App::make('campaignId');
         $validatedData = $request->validate([
-            'birthdaytime' => 'required|date_format:Y-m-d\TH:i',
+            'timeModule' => 'required|date_format:Y-m-d\TH:i',
         ]);
-        $dateTime = \DateTime::createFromFormat('Y-m-d\TH:i', $validatedData['birthdaytime']);
+        $dateTime = \DateTime::createFromFormat('Y-m-d\TH:i', $validatedData['timeModule']);
         $time = Time::where("campaign_id", $campaignId)->first();
-    
         if (!$time) {
             return response()->json(['error' => 'Time record not found'], 404);
         }

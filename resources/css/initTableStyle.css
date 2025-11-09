@@ -1,0 +1,36 @@
+tr input {
+    width: 50px !important;
+}
+
+th,
+td {
+    /*padding: 10px;*/
+    border: 1px solid #ccc;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.results-container {
+    position: absolute;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    max-height: 200px;
+    overflow-y: auto;
+    width: 120%;
+    display: none;
+    z-index: 1000;
+}
+
+.autocomplete-suggestion {
+    padding: 8px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.autocomplete-suggestion:hover {
+    background-color: #f0f0f0;
+}
+
+.roundcounter {
+    color: white;
+}

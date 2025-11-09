@@ -1,0 +1,9 @@
+import{$ as t}from"./jquery-Da2SryCc.js";import{f as l,b,a as c,c as d}from"./lib-BE4mZHGu.js";let o=0,n=0;function g(e){n=e}(function(){let a=l(),i=b();(a==1||i==1)&&t("#roundHighlighter").append(`
+            <p class="roundcounter"></p>
+            <div id="roundManagingButtons">
+                <button id="start-encounter" class="btn btn-success">Start Encounter</button>
+                <button id="prev" class="btn btn-primary" disabled>Previous</button>
+                <button id="next" class="btn btn-primary" disabled>Next</button>
+                <button id="end-encounter" class="btn btn-danger" disabled>End Encounter</button>
+            </div>
+        `)})();function u(e){t("#character-table tbody tr").removeClass("table-success"),t(`#character-table tbody tr:eq(${e})`).addClass("table-success")}function s(e,a){console.log(e,a),c(`/roundcounter/${d}/update`,"PATCH",{newIndex:e,newRound:a})}async function f(){let e=await c(`/roundcounter/${d}/get`,"GET");e&&(o=e.inittableround,n=e.inittableindex,t(".roundcounter").text("Round: "+o),u(n),r(n!==null))}function r(e){t("#next, #prev, #end-encounter").prop("disabled",!e),t("#start-encounter").prop("disabled",e)}t("#start-encounter").click(function(){o=1,n=0,t(".roundcounter").text("Round: "+o),u(n),r(!0),t(this).prop("disabled",!0)});t("#next").click(function(){const e=t("#character-table tbody tr").length;n===e-1?(n=0,o++,t(".roundcounter").text("Round: "+o)):n++,u(n),s(n,o)});t("#prev").click(function(){const e=t("#character-table tbody tr").length;n===0?o>1&&(n=e-1,o--,t(".roundcounter").text("Round: "+o)):n--,u(n),s(n,o)});t("#end-encounter").click(function(){o=0,n=0,t(".roundcounter").text("Round: "+o),t("#character-table tbody tr").removeClass("table-success"),r(!1),t("#start-encounter").prop("disabled",!1),s(null,1)});f();export{s as a,n as b,o as c,g as s,u};

@@ -1,0 +1,1 @@
+import{$ as e}from"./jquery-Da2SryCc.js";import{a,c as n}from"./lib-BE4mZHGu.js";e("#eventPicker").click(async function(){let t=await a(`/campaign/${n}/pickEvent`,"GET");e("#resultingEvent").text("Result: "+t.event)});

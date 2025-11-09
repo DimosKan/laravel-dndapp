@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
             <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
+                <a class="navbar-brand" href="{{ url('/mysessionlist') }}">
                     Campaign Menu
                 </a>
                         <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=MedievalSharp">
